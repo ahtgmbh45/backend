@@ -1,0 +1,34 @@
+const mongoose = require('mongoose');
+
+const productSchema = new mongoose.Schema(
+  {
+    catalogId: { type: Number, required: true, unique: true, index: true },
+    slug: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    category: { type: String, required: true },
+    sub: { type: String, default: '' },
+    price: { type: Number, required: true, min: 0 },
+    oldPrice: { type: Number, min: 0 },
+    badge: { type: String },
+    image: { type: String, required: true },
+    images: [{ type: String }],
+    colors: [{ type: String }],
+    sizes: [{ type: String }],
+    description: { type: String, default: '' },
+    stock: { type: Number, default: 10, min: 0 },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    reviews: { type: Number, default: 0, min: 0 },
+    date: { type: Number, default: 0 },
+    popular: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
+productSchema.set('toJSON', {
+  transform: (_document, returned) => {
+    returned.id = returned.catalogId;
+    return returned;
+  },
+});
+
+module.exports = mongoose.model('Product', productSchema);

@@ -1,0 +1,1241 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "slug": "silk-evening-dress",
+      "name": "Satin Draped Evening Dress",
+      "category": "Clothing",
+      "sub": "Women · Dresses",
+      "price": 189,
+      "oldPrice": 229,
+      "badge": "BESTSELLER",
+      "rating": 4.9,
+      "reviews": 28,
+      "image": "/Dresses-w.jpg",
+      "images": [
+        "/Dresses-w.jpg",
+        "/Occasionwear-w.jpg"
+      ],
+      "colors": [
+        "#1d1b1b",
+        "#c9a98b",
+        "#e7ded2"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "An effortlessly elegant silhouette in fluid satin. Designed with a softly draped neckline and a flattering, floor-skimming finish for memorable evenings.",
+      "stock": 12,
+      "date": 9,
+      "popular": 98
+    },
+    {
+      "id": 2,
+      "slug": "heritage-embroidered-set",
+      "name": "Heritage Embroidered 3-Piece",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Women · 3-Piece Sets",
+      "price": 245,
+      "badge": "NEW ARRIVAL",
+      "rating": 5,
+      "reviews": 16,
+      "image": "/3-Piece Sets-piw.jpg",
+      "images": [
+        "/3-Piece Sets-piw.jpg",
+        "/2-Piece-Sets-piw.jpg"
+      ],
+      "colors": [
+        "#d8c4a4",
+        "#8b3335"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "A celebration of heritage craftsmanship, finished with intricate embroidery and a graceful contemporary cut.",
+      "stock": 8,
+      "date": 1,
+      "popular": 92
+    },
+    {
+      "id": 3,
+      "slug": "structured-leather-tote",
+      "name": "The Structured Leather Tote",
+      "category": "Bags",
+      "sub": "Women · Handbags",
+      "price": 159,
+      "oldPrice": 195,
+      "rating": 4.8,
+      "reviews": 42,
+      "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#5a4034",
+        "#171717",
+        "#c6ad8d"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A refined everyday companion with a sculptural profile, considered proportions and room for all your essentials.",
+      "stock": 21,
+      "date": 5,
+      "popular": 99
+    },
+    {
+      "id": 4,
+      "slug": "gold-hoop-earrings",
+      "name": "Sculpted Gold Hoop Earrings",
+      "category": "Jewellery",
+      "sub": "Women · Earrings",
+      "price": 69,
+      "rating": 4.9,
+      "reviews": 35,
+      "image": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#b69a65"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A modern heirloom in a softly sculpted finish. Lightweight, versatile and made to be worn on repeat.",
+      "stock": 34,
+      "date": 4,
+      "popular": 88
+    },
+    {
+      "id": 5,
+      "slug": "minimal-leather-sneakers",
+      "name": "Minimal Leather Sneakers",
+      "category": "Shoes",
+      "sub": "Women · Sneakers",
+      "price": 115,
+      "oldPrice": 145,
+      "badge": "LIMITED EDITION",
+      "rating": 4.7,
+      "reviews": 19,
+      "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#f3f0e9",
+        "#242424"
+      ],
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ],
+      "description": "Clean lines and considered details meet everyday comfort in a timeless wardrobe essential.",
+      "stock": 5,
+      "date": 2,
+      "popular": 76
+    },
+    {
+      "id": 6,
+      "slug": "botanical-eau-de-parfum",
+      "name": "Botanical Eau de Parfum",
+      "category": "Cosmetics & Beauty",
+      "sub": "Perfume",
+      "price": 89,
+      "rating": 4.8,
+      "reviews": 31,
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#d9c3a1"
+      ],
+      "sizes": [
+        "50 ml",
+        "100 ml"
+      ],
+      "description": "A luminous, quietly captivating fragrance with a warm, elegant finish. A beautiful signature for day to evening.",
+      "stock": 18,
+      "date": 7,
+      "popular": 83
+    },
+    {
+      "id": 7,
+      "slug": "tailored-linen-blazer",
+      "name": "Tailored Men Jacket & Coat",
+      "category": "Clothing",
+      "sub": "Men · Jackets & Coats",
+      "price": 210,
+      "rating": 4.8,
+      "reviews": 12,
+      "image": "/Jackets=Coats-m.jpg",
+      "images": [
+        "/Jackets=Coats-m.jpg"
+      ],
+      "colors": [
+        "#d4c6ae",
+        "#242424"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "A relaxed yet polished layer, tailored with a beautifully balanced silhouette.",
+      "stock": 10,
+      "date": 6,
+      "popular": 81
+    },
+    {
+      "id": 8,
+      "slug": "silk-scarf",
+      "name": "Printed Silk Scarf & Shawl",
+      "category": "Accessories",
+      "sub": "Women · Scarves & Shawls",
+      "price": 55,
+      "oldPrice": 72,
+      "rating": 4.6,
+      "reviews": 14,
+      "image": "/Scarves & Shawls-piwa.jpg",
+      "images": [
+        "/Scarves & Shawls-piwa.jpg"
+      ],
+      "colors": [
+        "#c7aa80",
+        "#8e7771"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A versatile silk accent with an artful print, designed to bring a considered finishing touch to any look.",
+      "stock": 26,
+      "date": 3,
+      "popular": 72
+    },
+    {
+      "id": 9,
+      "slug": "velvet-occasion-clutch",
+      "name": "Velvet Occasion Clutch",
+      "category": "Bags",
+      "sub": "Women · Evening Bags",
+      "price": 79,
+      "rating": 4.7,
+      "reviews": 11,
+      "image": "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#30252b",
+        "#b69a65"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "An evening-ready statement with tactile velvet, a compact silhouette and understated hardware.",
+      "stock": 7,
+      "date": 8,
+      "popular": 69
+    },
+    {
+      "id": 10,
+      "slug": "pearl-necklace",
+      "name": "Freshwater Pearl Necklace",
+      "category": "Jewellery",
+      "sub": "Women · Necklaces",
+      "price": 98,
+      "rating": 4.9,
+      "reviews": 22,
+      "image": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#f2eee4"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A delicate strand of luminous pearls that brings timeless elegance to both everyday and occasion dressing.",
+      "stock": 15,
+      "date": 10,
+      "popular": 87
+    },
+    {
+      "id": 11,
+      "slug": "cashmere-knit",
+      "name": "Soft Cashmere Blend Knit",
+      "category": "Clothing",
+      "sub": "Women · Sweaters & Hoodies",
+      "price": 135,
+      "rating": 4.8,
+      "reviews": 17,
+      "image": "/Sweaters-Hoodies-w.jpg",
+      "images": [
+        "/Sweaters-Hoodies-w.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#9b8c7c",
+        "#222"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "A beautifully soft knit with a clean neckline and an easy drape. The kind of piece you keep forever.",
+      "stock": 19,
+      "date": 11,
+      "popular": 80
+    },
+    {
+      "id": 12,
+      "slug": "artisan-gift-box",
+      "name": "The Little Luxuries Gift Box",
+      "category": "Gifts",
+      "sub": "Birthday · Gift Sets",
+      "price": 49,
+      "rating": 5,
+      "reviews": 9,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A thoughtful edit of little luxuries, beautifully presented and ready to make someone feel special.",
+      "stock": 30,
+      "date": 12,
+      "popular": 74
+    },
+    {
+      "id": 13,
+      "slug": "digital-gift-card",
+      "name": "The Digital Gift Card",
+      "category": "Gifts",
+      "sub": "Events · Gift Cards",
+      "price": 25,
+      "badge": "A THOUGHTFUL GIFT",
+      "rating": 5,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "€25",
+        "€50",
+        "€100",
+        "€150"
+      ],
+      "description": "A little freedom to choose something beautiful. A digital gift card for the person who deserves exactly what they love.",
+      "stock": 100,
+      "date": 13,
+      "popular": 70
+    },
+    {
+      "id": 14,
+      "slug": "just-arrived-edit",
+      "name": "Just Arrived Signature Edit",
+      "category": "New Arrivals",
+      "sub": "Just Arrived",
+      "price": 165,
+      "badge": "NEW",
+      "rating": 4.9,
+      "reviews": 14,
+      "image": "/Just-Arrived.jpg",
+      "images": [
+        "/Just-Arrived.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#1f1d1a"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Freshly arrived this week from our latest seasonal capsule.",
+      "stock": 15,
+      "date": 1,
+      "popular": 91
+    },
+    {
+      "id": 15,
+      "slug": "womens-tops-blouses",
+      "name": "Silk Satin Blouse",
+      "category": "Clothing",
+      "sub": "Women · Tops & Blouses",
+      "price": 85,
+      "rating": 4.8,
+      "reviews": 11,
+      "image": "/Tops & Blouses-w.jpg",
+      "images": [
+        "/Tops & Blouses-w.jpg"
+      ],
+      "colors": [
+        "#f9f6f1",
+        "#b8965a"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Fluid tailoring with a soft champagne sheen.",
+      "stock": 18,
+      "date": 2,
+      "popular": 84
+    },
+    {
+      "id": 16,
+      "slug": "womens-skirts",
+      "name": "Pleated Midi Skirt",
+      "category": "Clothing",
+      "sub": "Women · Skirts",
+      "price": 95,
+      "rating": 4.7,
+      "reviews": 9,
+      "image": "/Skirts-w.jpg",
+      "images": [
+        "/Skirts-w.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#1f1d1a"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Graceful movement with a high-waisted tailored fit.",
+      "stock": 14,
+      "date": 3,
+      "popular": 79
+    },
+    {
+      "id": 17,
+      "slug": "mens-tailored-suit",
+      "name": "Classic Two-Piece Suit",
+      "category": "Clothing",
+      "sub": "Men · Suits",
+      "price": 320,
+      "badge": "TAILORED",
+      "rating": 4.9,
+      "reviews": 21,
+      "image": "/Suits-Two-m.jpg",
+      "images": [
+        "/Suits-Two-m.jpg"
+      ],
+      "colors": [
+        "#1f1d1a",
+        "#4a453e"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Sharp modern tailoring crafted for formal occasions.",
+      "stock": 9,
+      "date": 4,
+      "popular": 90
+    },
+    {
+      "id": 18,
+      "slug": "mens-kurta-pajama",
+      "name": "Embroidered Kurta Pajama",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Men · Kurta Pajama",
+      "price": 129,
+      "rating": 4.9,
+      "reviews": 18,
+      "image": "/Kurta Pajama-pim.jpg",
+      "images": [
+        "/Kurta Pajama-pim.jpg",
+        "/Kurta-pim.jpg"
+      ],
+      "colors": [
+        "#f9f6f1",
+        "#b8965a"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Refined South Asian menswear with subtle collar embroidery.",
+      "stock": 16,
+      "date": 2,
+      "popular": 88
+    },
+    {
+      "id": 19,
+      "slug": "mens-royal-sherwani",
+      "name": "Royal Wedding Sherwani",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Men · Sherwani",
+      "price": 390,
+      "badge": "WEDDING EDIT",
+      "rating": 5,
+      "reviews": 15,
+      "image": "/Sherwani.jpg",
+      "images": [
+        "/Sherwani.jpg",
+        "/Wedding Wear-pim.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#1f1d1a"
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Heirloom-inspired wedding sherwani with intricate tonal detailing.",
+      "stock": 6,
+      "date": 1,
+      "popular": 95
+    },
+    {
+      "id": 20,
+      "slug": "womens-lehenga",
+      "name": "Bridal & Festive Lehenga",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Women · Lehenga",
+      "price": 340,
+      "badge": "WEDDING EDIT",
+      "rating": 5,
+      "reviews": 24,
+      "image": "/Lehenga-piw.jpg",
+      "images": [
+        "/Lehenga-piw.jpg",
+        "/Wedding Wear-piw.jpg"
+      ],
+      "colors": [
+        "#b8965a",
+        "#8b3335"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "Hand-finished festive lehenga crafted for weddings and grand celebrations.",
+      "stock": 5,
+      "date": 1,
+      "popular": 97
+    },
+    {
+      "id": 21,
+      "slug": "womens-anarkali",
+      "name": "Regal Anarkali Gown",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Women · Anarkali",
+      "price": 260,
+      "rating": 4.9,
+      "reviews": 13,
+      "image": "/Anarkali-piw.jpg",
+      "images": [
+        "/Anarkali-piw.jpg",
+        "/Sarees-piw.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#1f1d1a"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Flowing floor-length Anarkali with delicate zari accents.",
+      "stock": 11,
+      "date": 3,
+      "popular": 89
+    },
+    {
+      "id": 22,
+      "slug": "kids-occasionwear",
+      "name": "Kids Festive Occasionwear",
+      "category": "Clothing",
+      "sub": "Kids · Occasionwear",
+      "price": 75,
+      "rating": 4.8,
+      "reviews": 10,
+      "image": "/Occasionwear-k.jpg",
+      "images": [
+        "/Occasionwear-k.jpg",
+        "/Girls'-Clothing-k.jpg",
+        "/Boys' Clothing-k.jpg",
+        "/Baby Clothing-k.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#f9f6f1"
+      ],
+      "sizes": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "description": "Comfortable, celebration-ready outfits for little ones.",
+      "stock": 20,
+      "date": 4,
+      "popular": 82
+    },
+    {
+      "id": 23,
+      "slug": "kids-heritage-edit",
+      "name": "Kids Heritage Festive Set",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Kids · Girls' Clothing",
+      "price": 85,
+      "rating": 4.9,
+      "reviews": 12,
+      "image": "/Girls' Clothing-pik.jpg",
+      "images": [
+        "/Girls' Clothing-pik.jpg",
+        "/Baby Clothing-pik.jpg",
+        "/occasionwpik.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#b8965a"
+      ],
+      "sizes": [
+        "2-3Y",
+        "4-5Y",
+        "6-7Y",
+        "8-9Y"
+      ],
+      "description": "Traditional South Asian festive wear tailored for kids.",
+      "stock": 15,
+      "date": 2,
+      "popular": 86
+    },
+    {
+      "id": 24,
+      "slug": "luxury-sunglasses",
+      "name": "Acetate Frame Sunglasses",
+      "category": "Accessories",
+      "sub": "Women · Sunglasses",
+      "price": 65,
+      "rating": 4.7,
+      "reviews": 16,
+      "image": "/Sunglasses-piwa.jpg",
+      "images": [
+        "/Sunglasses-piwa.jpg",
+        "/Belts-piwa.jpg",
+        "/Wallets-piwa.jpg",
+        "/Hair Accessories-piwa.jpg"
+      ],
+      "colors": [
+        "#1f1d1a",
+        "#b8965a"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "Timeless UV400 sunglasses with champagne-gold hardware.",
+      "stock": 22,
+      "date": 5,
+      "popular": 80
+    },
+    {
+      "id": 25,
+      "slug": "champagne-celebration-gift-set",
+      "name": "Champagne Celebration Gift Set",
+      "category": "Gifts",
+      "sub": "Gift Sets",
+      "price": 79,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#b8965a"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A beautifully presented selection of little luxuries, ready to make a celebration feel special.",
+      "stock": 15,
+      "date": 14,
+      "popular": 86
+    },
+    {
+      "id": 26,
+      "slug": "sale-signature-edit",
+      "name": "Veloura Signature Sale Edit",
+      "category": "Sale",
+      "sub": "Clothing",
+      "price": 99,
+      "oldPrice": 149,
+      "badge": "SALE",
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/Dresses-w.jpg",
+      "images": [
+        "/Dresses-w.jpg"
+      ],
+      "colors": [
+        "#1f1d1a",
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "A considered wardrobe favourite, now available at a special price for a limited time.",
+      "stock": 12,
+      "date": 15,
+      "popular": 84
+    },
+    {
+      "id": 27,
+      "slug": "new-season-capsule-edit",
+      "name": "The New Season Capsule Edit",
+      "category": "New Arrivals",
+      "sub": "New Collections",
+      "price": 179,
+      "badge": "NEW ARRIVAL",
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/Just-Arrived.jpg",
+      "images": [
+        "/Just-Arrived.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#b8965a"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ],
+      "description": "A fresh edit of versatile seasonal pieces chosen to bring effortless polish to everyday dressing.",
+      "stock": 10,
+      "date": 1,
+      "popular": 90
+    },
+    {
+      "id": 28,
+      "slug": "champagne-satin-midi-dress",
+      "name": "Champagne Satin Midi Dress",
+      "category": "Clothing",
+      "sub": "Women · Dresses",
+      "price": 189,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/Dresses-w.jpg",
+      "images": [
+        "/Dresses-w.jpg",
+        "/Occasionwear-w.jpg"
+      ],
+      "colors": [
+        "#e5d5bc",
+        "#1f1d1a"
+      ],
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "A fluid satin midi dress with a softly draped silhouette for celebrations and elegant evenings.",
+      "stock": 12,
+      "date": 16,
+      "popular": 87
+    },
+    {
+      "id": 29,
+      "slug": "embroidered-heritage-three-piece",
+      "name": "Embroidered Heritage 3-Piece Set",
+      "category": "Pakistani & Indian Fashion",
+      "sub": "Women · 3-Piece Sets",
+      "price": 225,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/3-Piece Sets-piw.jpg",
+      "images": [
+        "/3-Piece Sets-piw.jpg",
+        "/2-Piece-Sets-piw.jpg"
+      ],
+      "colors": [
+        "#d8c4a4",
+        "#8b3335"
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "A graceful three-piece ensemble celebrating heritage craft with intricate embroidery and a contemporary finish.",
+      "stock": 8,
+      "date": 17,
+      "popular": 89
+    },
+    {
+      "id": 30,
+      "slug": "silk-champagne-scarf",
+      "name": "Silk Champagne Scarf",
+      "category": "Accessories",
+      "sub": "Women · Scarves & Shawls",
+      "price": 55,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/Scarves & Shawls-piwa.jpg",
+      "images": [
+        "/Scarves & Shawls-piwa.jpg"
+      ],
+      "colors": [
+        "#c7aa80",
+        "#8e7771"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A lightweight silk scarf in a versatile print, designed to add a refined finishing touch to everyday looks.",
+      "stock": 20,
+      "date": 18,
+      "popular": 82
+    },
+    {
+      "id": 31,
+      "slug": "sculpted-leather-tote-bag",
+      "name": "Sculpted Leather Tote Bag",
+      "category": "Bags",
+      "sub": "Women · Handbags",
+      "price": 159,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#5a4034",
+        "#171717",
+        "#c6ad8d"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A structured leather tote with a clean sculptural profile and room for everyday essentials.",
+      "stock": 10,
+      "date": 19,
+      "popular": 88
+    },
+    {
+      "id": 32,
+      "slug": "classic-leather-court-sneakers",
+      "name": "Classic Leather Court Sneakers",
+      "category": "Shoes",
+      "sub": "Women · Sneakers",
+      "price": 119,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#f3f0e9",
+        "#242424"
+      ],
+      "sizes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ],
+      "description": "Minimal leather court sneakers pairing clean lines with comfortable everyday wear.",
+      "stock": 14,
+      "date": 20,
+      "popular": 85
+    },
+    {
+      "id": 33,
+      "slug": "golden-pearl-pendant-necklace",
+      "name": "Golden Pearl Pendant Necklace",
+      "category": "Jewellery",
+      "sub": "Women · Necklaces",
+      "price": 89,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#f2eee4",
+        "#b69a65"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A luminous pearl pendant framed by a warm gold finish, made for everyday elegance and special occasions.",
+      "stock": 18,
+      "date": 21,
+      "popular": 83
+    },
+    {
+      "id": 34,
+      "slug": "amber-rose-eau-de-parfum",
+      "name": "Amber Rose Eau de Parfum",
+      "category": "Cosmetics & Beauty",
+      "sub": "Perfume",
+      "price": 89,
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85",
+      "images": [
+        "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85"
+      ],
+      "colors": [
+        "#d9c3a1"
+      ],
+      "sizes": [
+        "50 ml",
+        "100 ml"
+      ],
+      "description": "A warm, quietly captivating fragrance blending soft amber with a delicate rose finish.",
+      "stock": 18,
+      "date": 22,
+      "popular": 84
+    }
+  ],
+  "categories": [
+    {
+      "name": "Gifts",
+      "slug": "gifts",
+      "subs": [
+        "Birthday",
+        "Wedding",
+        "Events"
+      ]
+    },
+    {
+      "name": "Sale",
+      "slug": "sale",
+      "subs": [
+        "Clothing",
+        "Pakistani & Indian Fashion",
+        "Accessories",
+        "Bags",
+        "Shoes",
+        "Jewellery",
+        "Cosmetics & Beauty",
+        "Gifts"
+      ]
+    },
+    {
+      "name": "New Arrivals",
+      "slug": "new-arrivals",
+      "subs": [
+        "New Collections",
+        "Just Arrived"
+      ]
+    },
+    {
+      "name": "Clothing",
+      "slug": "clothing",
+      "subs": [
+        "Women",
+        "Men",
+        "Kids"
+      ]
+    },
+    {
+      "name": "Pakistani & Indian Fashion",
+      "slug": "pakistani-indian-fashion",
+      "subs": [
+        "Women",
+        "Men",
+        "Kids"
+      ]
+    },
+    {
+      "name": "Accessories",
+      "slug": "accessories",
+      "subs": [
+        "Scarves & Shawls",
+        "Sunglasses",
+        "Belts",
+        "Wallets",
+        "Hair Accessories"
+      ]
+    },
+    {
+      "name": "Bags",
+      "slug": "bags",
+      "subs": [
+        "Handbags",
+        "Shoulder Bags",
+        "Crossbody Bags",
+        "Evening Bags",
+        "Backpacks"
+      ]
+    },
+    {
+      "name": "Shoes",
+      "slug": "shoes",
+      "subs": [
+        "Sneakers",
+        "Pumps & High Heels",
+        "Sandals",
+        "Boots",
+        "Slippers"
+      ]
+    },
+    {
+      "name": "Jewellery",
+      "slug": "jewellery",
+      "subs": [
+        "Rings",
+        "Necklaces",
+        "Earrings",
+        "Bracelets",
+        "Jewellery Sets",
+        "Watches"
+      ]
+    },
+    {
+      "name": "Cosmetics & Beauty",
+      "slug": "cosmetics-beauty",
+      "subs": [
+        "Make-up",
+        "Personal Care",
+        "Perfume",
+        "Hair Products",
+        "Beauty Accessories"
+      ]
+    }
+  ],
+  "categoryTree": {
+    "new-arrivals": {
+      "Explore": [
+        "New Collections",
+        "Just Arrived"
+      ]
+    },
+    "clothing": {
+      "Women": [
+        "Dresses",
+        "Tops & Blouses",
+        "T-Shirts & Tops",
+        "Trousers & Jeans",
+        "Skirts",
+        "Sweaters & Hoodies",
+        "Jackets & Coats",
+        "Leggings",
+        "Two-Piece Outfits & Sets",
+        "Sportswear",
+        "Nightwear",
+        "Occasionwear"
+      ],
+      "Men": [
+        "T-Shirts & Polo Shirts",
+        "Shirts",
+        "Trousers & Jeans",
+        "Sweaters & Hoodies",
+        "Jackets & Coats",
+        "Suits",
+        "Tracksuits",
+        "Clothing Sets",
+        "Sportswear",
+        "Nightwear",
+        "Occasionwear"
+      ],
+      "Kids": [
+        "Girls' Clothing",
+        "Boys' Clothing",
+        "Baby Clothing",
+        "Occasionwear"
+      ]
+    },
+    "pakistani-indian-fashion": {
+      "Women": [
+        "Shalwar Kameez",
+        "2-Piece Sets",
+        "3-Piece Sets",
+        "Sarees",
+        "Lehenga",
+        "Anarkali",
+        "Abayas",
+        "Dupattas",
+        "Unstitched Collection",
+        "Occasionwear",
+        "Wedding Wear"
+      ],
+      "Men": [
+        "Kurta",
+        "Shalwar Kameez",
+        "Kurta Pajama",
+        "Sherwani",
+        "Waistcoats",
+        "Occasionwear",
+        "Wedding Wear"
+      ],
+      "Kids": [
+        "Girls' Clothing",
+        "Boys' Clothing",
+        "Baby Clothing",
+        "Occasionwear"
+      ]
+    },
+    "accessories": {
+      "Women": [
+        "Scarves & Shawls",
+        "Sunglasses",
+        "Belts",
+        "Wallets",
+        "Hair Accessories"
+      ],
+      "Men": [
+        "Belts",
+        "Sunglasses",
+        "Wallets",
+        "Hats & Scarves"
+      ],
+      "Kids": [
+        "Hair Accessories",
+        "Hats & Scarves",
+        "Other Accessories"
+      ]
+    },
+    "bags": {
+      "Women": [
+        "Handbags",
+        "Shoulder Bags",
+        "Crossbody Bags",
+        "Evening Bags",
+        "Backpacks"
+      ],
+      "Men": [
+        "Crossbody Bags",
+        "Backpacks",
+        "Business Bags",
+        "Travel Bags"
+      ],
+      "Kids": [
+        "Kids' Bags",
+        "Backpacks",
+        "School Bags"
+      ]
+    },
+    "shoes": {
+      "Women": [
+        "Sneakers",
+        "Pumps & High Heels",
+        "Sandals",
+        "Boots",
+        "Slippers"
+      ],
+      "Men": [
+        "Sneakers",
+        "Dress Shoes",
+        "Sandals",
+        "Boots",
+        "Slippers"
+      ],
+      "Kids": [
+        "Girls' Shoes",
+        "Boys' Shoes",
+        "Baby Shoes"
+      ]
+    },
+    "jewellery": {
+      "Women": [
+        "Rings",
+        "Necklaces",
+        "Earrings",
+        "Bracelets",
+        "Jewellery Sets",
+        "Watches"
+      ],
+      "Men": [
+        "Rings",
+        "Necklaces",
+        "Bracelets",
+        "Watches"
+      ],
+      "Kids": [
+        "Rings",
+        "Necklaces",
+        "Earrings",
+        "Bracelets"
+      ]
+    },
+    "cosmetics-beauty": {
+      "Explore": [
+        "Make-up",
+        "Personal Care",
+        "Perfume",
+        "Hair Products",
+        "Beauty Accessories"
+      ]
+    },
+    "gifts": {
+      "Occasions": [
+        "Birthday",
+        "Wedding",
+        "Events"
+      ]
+    },
+    "sale": {
+      "Shop by category": [
+        "Clothing",
+        "Pakistani & Indian Fashion",
+        "Accessories",
+        "Bags",
+        "Shoes",
+        "Jewellery",
+        "Cosmetics & Beauty",
+        "Gifts"
+      ]
+    }
+  }
+}
