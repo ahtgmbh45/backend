@@ -15,9 +15,17 @@ const orderSchema = new mongoose.Schema(
         price: Number,
         qty: Number,
         size: String,
+        color: String,
+      },
+    ],
+    addOns: [
+      {
+        label: String,
+        price: Number,
       },
     ],
     total: { type: Number, required: true },
+    discount: { type: Number, default: 0 },
     paymentStatus: {
       type: String,
       enum: ['pending', 'paid', 'failed', 'refunded'],

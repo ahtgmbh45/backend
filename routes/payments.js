@@ -61,7 +61,7 @@ function paypalOrderPayload(order, returnUrl, cancelUrl) {
         breakdown: { item_total: { currency_code: 'EUR', value: Number(order.total).toFixed(2) } },
       },
       items: order.items.map((item) => ({
-        name: item.name.slice(0, 127),
+        name: `${item.name}${item.size ? ` · ${item.size}` : ''}${item.color ? ` · ${item.color}` : ''}`.slice(0, 127),
         quantity: String(item.qty),
         unit_amount: { currency_code: 'EUR', value: Number(item.price).toFixed(2) },
       })),
@@ -95,7 +95,11 @@ router.post('/stripe/checkout', async (req, res) => {
         price_data: {
           currency: 'eur',
           unit_amount: Math.round(item.price * 100),
-          product_data: { name: item.name, metadata: { catalogId: String(item.catalogId), slug: item.slug } },
+          product_data: {
+            name: item.name,
+            description: [item.size, item.color].filter(Boolean).join(' · ') || undefined,
+            metadata: { catalogId: String(item.catalogId), slug: item.slug },
+          },
         },
       })),
       metadata: { orderId: String(order._id) },

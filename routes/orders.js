@@ -18,6 +18,11 @@ router.post('/', async (req, res) => {
     const isCashOnDelivery = req.body.paymentMethod === 'cod';
     const address = String(req.body.address || '').trim();
     const requestedItems = Array.isArray(req.body.items) ? req.body.items : [];
+    const addOns = Array.isArray(req.body.addOns)
+      ? req.body.addOns
+          .map((addOn) => ({ label: String(addOn.label || '').slice(0, 120), price: Number(addOn.price) }))
+          .filter((addOn) => addOn.label && Number.isFinite(addOn.price) && addOn.price > 0)
+      : [];
 
     if (!customerName || !/^\S+@\S+\.\S+$/.test(customerEmail) || requestedItems.length === 0) {
       return res.status(400).json({ message: 'A name, email address and at least one item are required.' });
@@ -43,19 +48,31 @@ router.post('/', async (req, res) => {
         if (size && product.sizes?.length && !product.sizes.includes(size)) {
           throw Object.assign(new Error(`The selected option for ${product.name} is unavailable.`), { statusCode: 400 });
         }
+        const color = String(requestedItem.color || '').trim();
+        if (color && product.colors?.length && !product.colors.includes(color)) {
+          throw Object.assign(new Error(`The selected colour for ${product.name} is unavailable.`), { statusCode: 400 });
+        }
         product.stock -= qty;
         await product.save({ session });
-        orderItems.push({ catalogId: product.catalogId, slug: product.slug, name: product.name, price: product.price, qty, size });
+        orderItems.push({ catalogId: product.catalogId, slug: product.slug, name: product.name, price: product.price, qty, size, color });
       }
 
-      const total = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+      // Example loyalty rule: buy 3+ items and save 10% on the merchandise value.
+      // Keep this in sync with frontend/lib/pricing.ts.
+      const itemsSubtotal = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const itemCount = orderItems.reduce((sum, item) => sum + item.qty, 0);
+      const addOnsTotal = addOns.reduce((sum, addOn) => sum + addOn.price, 0);
+      const discount = itemCount >= 3 ? Math.round(itemsSubtotal * 0.1 * 100) / 100 : 0;
+      const total = Math.round((itemsSubtotal + addOnsTotal - discount) * 100) / 100;
       const [order] = await Order.create([{
         customerName,
         customerEmail,
         deliveryType,
         address,
         items: orderItems,
+        addOns,
         total,
+        discount,
         paymentStatus: 'pending',
         paymentProvider: isCashOnDelivery ? 'cod' : '',
         inventoryState: isCashOnDelivery ? 'committed' : 'reserved',

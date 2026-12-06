@@ -145,6 +145,7 @@ function orderItemsTable(items) {
       <td style="padding:16px 12px 16px 0;border-bottom:1px solid #eee;font-size:14px;color:#1a1815;line-height:1.4">
         <strong style="color:#1a1815">${escapeHtml(item.name)}</strong>
         ${item.size ? `<br/><span style="color:#8a8278;font-size:12px">Size: ${escapeHtml(item.size)}</span>` : ''}
+        ${item.color ? `<br/><span style="color:#8a8278;font-size:12px">Colour: ${escapeHtml(item.color)}</span>` : ''}
         <br/><span style="color:#8a8278;font-size:12px">${money(item.price)} each</span>
       </td>
       <td style="padding:16px 12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#5a534a;width:60px">&times; ${Number(item.qty || 0)}</td>
@@ -207,7 +208,7 @@ async function sendOrderEmails(order) {
   const from = process.env.ORDER_EMAIL_FROM || `Veloura Luxe <${process.env.SMTP_USER}>`;
   const transporter = createTransporter();
   const enrichedItems = await enrichItems(order.items);
-  const itemsText = enrichedItems.map((item) => `- ${item.name}${item.size ? ` (${item.size})` : ''} × ${item.qty}: ${money(item.lineTotal)}`).join('\n');
+  const itemsText = enrichedItems.map((item) => `- ${item.name}${item.size ? ` (${item.size})` : ''}${item.color ? ` [${item.color}]` : ''} × ${item.qty}: ${money(item.lineTotal)}`).join('\n');
   const isPickup = order.deliveryType === 'pickup';
   const deliveryLabel = isPickup ? 'Collection' : 'Shipping';
 
