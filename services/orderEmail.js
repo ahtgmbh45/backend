@@ -5,7 +5,28 @@ const ADMIN_ORDER_EMAIL = process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com'
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
 
 function emailIsConfigured() {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD);
+  return Boolean(process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD));
+}
+
+async function sendViaResend({ from, to, replyTo, subject, text, html }) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+    },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || 'Veloura Luxe <onboarding@resend.dev>',
+      to: Array.isArray(to) ? to : [to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
+      text,
+      html,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || JSON.stringify(data));
+  return data;
 }
 
 function createTransporter() {
@@ -252,15 +273,19 @@ async function sendOrderEmails(order) {
       </p>`,
   });
 
+  const sendFn = process.env.RESEND_API_KEY
+    ? sendViaResend
+    : (payload) => transporter.sendMail(payload);
+
   const [customerResult, adminResult] = await Promise.allSettled([
-    transporter.sendMail({
+    sendFn({
       from,
       to: order.customerEmail,
       subject: `We received your Veloura Luxe order #${reference}`,
       text: `Hi ${order.customerName},\n\nWe have received your order #${reference}.\n\n${itemsText}\n\nOrder total: ${total}\n\nDelivery: ${deliveryLabel}\n\nThank you for choosing Veloura Luxe.`,
       html: customerHtml,
     }),
-    transporter.sendMail({
+    sendFn({
       from,
       to: ADMIN_ORDER_EMAIL,
       replyTo: order.customerEmail,
