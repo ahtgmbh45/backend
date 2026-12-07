@@ -47,7 +47,15 @@ app.use((err, _req, res, next) => {
   return next(err);
 });
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'Veloura Luxe API' }));
+app.get('/api/health', (_req, res) => res.json({
+  ok: true,
+  service: 'Veloura Luxe API',
+  email: {
+    smtp: Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD),
+    resend: Boolean(process.env.RESEND_API_KEY),
+    admin: process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com',
+  },
+}));
 app.use('/api/catalog', catalogRoutes);
 const sensitiveApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

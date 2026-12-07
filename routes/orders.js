@@ -82,15 +82,13 @@ router.post('/', async (req, res) => {
     });
 
     const order = createdOrder;
-    if (isCashOnDelivery) {
-      try {
-        const emails = await sendOrderEmails(order);
-        if (emails.customer || emails.admin) {
-          await Order.findByIdAndUpdate(order._id, { emailSentAt: new Date() });
-        }
-      } catch (emailError) {
-        console.error('COD order email failed:', emailError.message);
+    try {
+      const emails = await sendOrderEmails(order);
+      if (emails.customer || emails.admin) {
+        await Order.findByIdAndUpdate(order._id, { emailSentAt: new Date() });
       }
+    } catch (emailError) {
+      console.error('Order email failed:', emailError.message);
     }
     res.status(201).json(order);
   } catch (err) {

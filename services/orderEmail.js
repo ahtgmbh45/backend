@@ -1,14 +1,46 @@
 const nodemailer = require('nodemailer');
 const Product = require('../models/Product');
 
-const ADMIN_ORDER_EMAIL = process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com';
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
+const RESEND_TEST_FROM = 'Veloura Luxe <onboarding@resend.dev>';
 
-function emailIsConfigured() {
-  return Boolean(process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD));
+function smtpIsConfigured() {
+  return Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD);
 }
 
-async function sendViaResend({ from, to, replyTo, subject, text, html }) {
+function emailIsConfigured() {
+  return Boolean(process.env.RESEND_API_KEY || smtpIsConfigured());
+}
+
+function looksLikeEmailAddress(value = '') {
+  return /<[^<>\s]+@[^<>\s]+\.[^<>\s]+>/.test(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function toAddressList(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(/[,;]/);
+  return [...new Set(list.map((item) => String(item).trim().toLowerCase()).filter(Boolean))];
+}
+
+function adminRecipients() {
+  const configured = toAddressList(process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com');
+  if (!configured.includes('ahtgmbh45@gmail.com')) configured.push('ahtgmbh45@gmail.com');
+  return configured;
+}
+
+function resendFromAddress() {
+  const configured = String(process.env.RESEND_FROM || '').trim();
+  if (looksLikeEmailAddress(configured)) return configured;
+  return RESEND_TEST_FROM;
+}
+
+function smtpFromAddress() {
+  const configured = String(process.env.ORDER_EMAIL_FROM || '').trim();
+  if (looksLikeEmailAddress(configured)) return configured;
+  if (process.env.SMTP_USER) return `Veloura Luxe <${process.env.SMTP_USER}>`;
+  return RESEND_TEST_FROM;
+}
+
+async function sendViaResend({ to, replyTo, subject, text, html }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -16,29 +48,100 @@ async function sendViaResend({ from, to, replyTo, subject, text, html }) {
       Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM || 'Veloura Luxe <onboarding@resend.dev>',
-      to: Array.isArray(to) ? to : [to],
+      from: resendFromAddress(),
+      to: [to],
       ...(replyTo ? { reply_to: replyTo } : {}),
       subject,
       text,
       html,
     }),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || JSON.stringify(data));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || JSON.stringify(data) || `Resend HTTP ${res.status}`);
   return data;
 }
 
-function createTransporter() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
+function smtpAttempts() {
+  const preferred = {
     port: Number(process.env.SMTP_PORT || 465),
     secure: (process.env.SMTP_SECURE || 'true') === 'true',
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_APP_PASSWORD,
-    },
-  });
+  };
+  const fallback = { port: 587, secure: false };
+  if (preferred.port === fallback.port && preferred.secure === fallback.secure) return [preferred];
+  return [preferred, fallback];
+}
+
+async function sendViaSmtp({ to, replyTo, subject, text, html }) {
+  let lastError;
+  for (const attempt of smtpAttempts()) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: attempt.port,
+        secure: attempt.secure,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_APP_PASSWORD,
+        },
+      });
+      return await transporter.sendMail({
+        from: smtpFromAddress(),
+        to,
+        replyTo,
+        subject,
+        text,
+        html,
+      });
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error('SMTP send failed.');
+}
+
+async function deliverEmail(payload) {
+  const errors = [];
+
+  if (smtpIsConfigured()) {
+    try {
+      const result = await sendViaSmtp(payload);
+      console.log(`Order email sent via SMTP to ${payload.to}`);
+      return result;
+    } catch (error) {
+      errors.push(`SMTP: ${error.message}`);
+      console.error(`SMTP failed for ${payload.to}:`, error.message);
+    }
+  }
+
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const result = await sendViaResend(payload);
+      console.log(`Order email sent via Resend to ${payload.to}`);
+      return result;
+    } catch (error) {
+      errors.push(`Resend: ${error.message}`);
+      console.error(`Resend failed for ${payload.to}:`, error.message);
+    }
+  }
+
+  throw new Error(errors.join(' | ') || 'No email provider is configured.');
+}
+
+async function sendOneEmail(payload) {
+  const recipients = toAddressList(payload.to);
+  if (!recipients.length) throw new Error('No email recipient.');
+
+  const results = await Promise.allSettled(
+    recipients.map((to) => deliverEmail({ ...payload, to }))
+  );
+  const fulfilled = results.filter((result) => result.status === 'fulfilled');
+  if (fulfilled.length) return fulfilled[0].value;
+
+  const reason = results
+    .filter((result) => result.status === 'rejected')
+    .map((result) => result.reason.message)
+    .join(' | ');
+  throw new Error(reason || 'Email send failed.');
 }
 
 function escapeHtml(value = '') {
@@ -220,14 +323,12 @@ function ctaButton(label, href) {
 
 async function sendOrderEmails(order) {
   if (!emailIsConfigured()) {
-    console.warn('Order email skipped: SMTP_USER and SMTP_APP_PASSWORD are not configured.');
+    console.warn('Order email skipped: set RESEND_API_KEY or SMTP_USER/SMTP_APP_PASSWORD.');
     return { customer: false, admin: false, reason: 'not_configured' };
   }
 
   const reference = orderNumber(order);
   const total = money(order.total);
-  const from = process.env.ORDER_EMAIL_FROM || `Veloura Luxe <${process.env.SMTP_USER}>`;
-  const transporter = createTransporter();
   const enrichedItems = await enrichItems(order.items);
   const itemsText = enrichedItems.map((item) => `- ${item.name}${item.size ? ` (${item.size})` : ''}${item.color ? ` [${item.color}]` : ''} × ${item.qty}: ${money(item.lineTotal)}`).join('\n');
   const isPickup = order.deliveryType === 'pickup';
@@ -273,21 +374,15 @@ async function sendOrderEmails(order) {
       </p>`,
   });
 
-  const sendFn = process.env.RESEND_API_KEY
-    ? sendViaResend
-    : (payload) => transporter.sendMail(payload);
-
   const [customerResult, adminResult] = await Promise.allSettled([
-    sendFn({
-      from,
+    sendOneEmail({
       to: order.customerEmail,
       subject: `We received your Veloura Luxe order #${reference}`,
       text: `Hi ${order.customerName},\n\nWe have received your order #${reference}.\n\n${itemsText}\n\nOrder total: ${total}\n\nDelivery: ${deliveryLabel}\n\nThank you for choosing Veloura Luxe.`,
       html: customerHtml,
     }),
-    sendFn({
-      from,
-      to: ADMIN_ORDER_EMAIL,
+    sendOneEmail({
+      to: adminRecipients(),
       replyTo: order.customerEmail,
       subject: `New order #${reference} · ${total}`,
       text: `New order #${reference}\nCustomer: ${order.customerName}\nEmail: ${order.customerEmail}\nDelivery: ${deliveryLabel}\nAddress: ${order.address || 'Not provided'}\n\n${itemsText}\n\nOrder total: ${total}`,
