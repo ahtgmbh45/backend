@@ -70,9 +70,10 @@ async function seed() {
 
   for (const category of catalog.categories) {
     const data = { ...category, navigation: catalog.categoryTree[category.slug] || {} };
+    const { navigation, ...rest } = data;
     await Category.updateOne(
       { slug: data.slug },
-      syncCatalog ? { $set: data } : { $setOnInsert: data },
+      syncCatalog ? { $set: data } : { $set: { navigation }, $setOnInsert: rest },
       { upsert: true }
     );
   }
