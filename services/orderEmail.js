@@ -79,6 +79,8 @@ async function sendViaSmtp({ to, replyTo, subject, text, html }) {
         host: process.env.SMTP_HOST || 'smtp.gmail.com',
         port: attempt.port,
         secure: attempt.secure,
+        connectionTimeout: 8000,
+        socketTimeout: 8000,
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_APP_PASSWORD,
@@ -102,17 +104,7 @@ async function sendViaSmtp({ to, replyTo, subject, text, html }) {
 async function deliverEmail(payload) {
   const errors = [];
 
-  if (smtpIsConfigured()) {
-    try {
-      const result = await sendViaSmtp(payload);
-      console.log(`Order email sent via SMTP to ${payload.to}`);
-      return result;
-    } catch (error) {
-      errors.push(`SMTP: ${error.message}`);
-      console.error(`SMTP failed for ${payload.to}:`, error.message);
-    }
-  }
-
+  // Try Resend first — it is the primary, verified provider and responds fast.
   if (process.env.RESEND_API_KEY) {
     try {
       const result = await sendViaResend(payload);
@@ -121,6 +113,19 @@ async function deliverEmail(payload) {
     } catch (error) {
       errors.push(`Resend: ${error.message}`);
       console.error(`Resend failed for ${payload.to}:`, error.message);
+    }
+  }
+
+  // Fall back to SMTP with a short connection timeout so a slow/unreachable
+  // SMTP host cannot delay delivery by several minutes.
+  if (smtpIsConfigured()) {
+    try {
+      const result = await sendViaSmtp(payload);
+      console.log(`Order email sent via SMTP to ${payload.to}`);
+      return result;
+    } catch (error) {
+      errors.push(`SMTP: ${error.message}`);
+      console.error(`SMTP failed for ${payload.to}:`, error.message);
     }
   }
 
