@@ -9,6 +9,7 @@ const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const orderRoutes = require('./routes/orders');
 const categoryRoutes = require('./routes/categories');
+const reviewRoutes = require('./routes/reviews');
 const catalogRoutes = require('./routes/catalog');
 const stockAlertRoutes = require('./routes/stockAlerts');
 const { router: paymentRoutes, stripeWebhook } = require('./routes/payments');
@@ -71,6 +72,7 @@ app.use('/api/orders', sensitiveApiLimiter, orderRoutes);
 app.use('/api/payments', sensitiveApiLimiter, paymentRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/reviews', reviewRoutes);
 app.use('/api/stock-alerts', sensitiveApiLimiter, stockAlertRoutes);
 
 const PORT = process.env.PORT || 5000;

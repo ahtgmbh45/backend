@@ -115,6 +115,17 @@ router.post('/:id/mark-paid', authRequired, adminOnly, async (req, res) => {
   }
 });
 
+router.get('/my', authRequired, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      $or: [{ user: req.user.id }, { customerEmail: req.user.email }],
+    }).sort({ createdAt: -1 });
+    res.json(orders);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 router.get('/', authRequired, adminOnly, async (_req, res) => {
   try {
     const orders = await Order.find().sort({ createdAt: -1 });
