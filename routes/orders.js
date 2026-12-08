@@ -82,15 +82,17 @@ router.post('/', async (req, res) => {
     });
 
     const order = createdOrder;
-    try {
-      const emails = await sendOrderEmails(order);
-      if (emails.customer || emails.admin) {
-        await Order.findByIdAndUpdate(order._id, { emailSentAt: new Date() });
-      }
-    } catch (emailError) {
-      console.error('Order email failed:', emailError.message);
-    }
     res.status(201).json(order);
+    setImmediate(async () => {
+      try {
+        const emails = await sendOrderEmails(order);
+        if (emails.customer || emails.admin) {
+          await Order.findByIdAndUpdate(order._id, { emailSentAt: new Date() });
+        }
+      } catch (emailError) {
+        console.error('Order email failed:', emailError.message);
+      }
+    });
   } catch (err) {
     res.status(err.statusCode || 400).json({ message: err.message });
   } finally {
