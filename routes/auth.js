@@ -17,12 +17,22 @@ router.post('/register', async (req, res) => {
     if (exists) return res.status(409).json({ message: 'Email already registered' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const referralCode = `${String(name).replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).toUpperCase() || 'VELOURA'}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const referredBy = String(req.body.referredBy || '').trim().toUpperCase();
     const user = await User.create({
       name,
       email: email.toLowerCase(),
       password: hashedPassword,
       role: 'user',
+      referralCode,
+      referredBy,
+      birthday: String(req.body.birthday || '').slice(0, 10),
+      marketingConsent: Boolean(req.body.marketingConsent),
     });
+
+    if (referredBy) {
+      await User.updateOne({ referralCode: referredBy, email: { $ne: user.email } }, { $inc: { points: 250 } });
+    }
 
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role, name: user.name },
@@ -32,7 +42,15 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        points: user.points,
+        tier: user.tier,
+        referralCode: user.referralCode,
+      },
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -61,10 +79,30 @@ router.post('/login', async (req, res) => {
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        points: user.points || 0,
+        tier: user.tier || 'Silver',
+        referralCode: user.referralCode || '',
+        birthday: user.birthday || '',
+      },
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// Current member profile (points, tier, referral code).
+router.get('/me', authRequired, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-password').lean();
+    if (!user) return res.status(404).json({ message: 'Account not found' });
+    res.json(user);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
   }
 });
 
@@ -99,6 +137,18 @@ router.post('/create-staff', authRequired, adminOnly, async (req, res) => {
     res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// Public: check a referral code before registration.
+router.get('/referral/:code', async (req, res) => {
+  try {
+    const code = String(req.params.code || '').trim().toUpperCase();
+    const user = await User.findOne({ referralCode: code }).select('name referralCode').lean();
+    if (!user) return res.status(404).json({ valid: false, message: 'This referral code is not valid.' });
+    res.json({ valid: true, referrer: user.name.split(' ')[0] || 'A friend', code: user.referralCode });
+  } catch (err) {
+    res.status(400).json({ valid: false, message: err.message });
   }
 });
 

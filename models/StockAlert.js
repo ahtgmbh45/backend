@@ -9,6 +9,7 @@ const stockAlertSchema = new mongoose.Schema(
     size: { type: String, trim: true, default: '' },
     color: { type: String, trim: true, default: '' },
     notified: { type: Boolean, default: false },
+    notifiedAt: { type: Date },
   },
   { timestamps: true }
 );

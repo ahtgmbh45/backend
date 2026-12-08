@@ -945,6 +945,114 @@
       "stock": 18,
       "date": 22,
       "popular": 84
+    },
+    {
+      "id": 35,
+      "slug": "mystery-box-petite",
+      "name": "Mystery Box · Petite",
+      "category": "Gifts",
+      "sub": "Mystery Box",
+      "price": 45,
+      "badge": "MYSTERY BOX",
+      "rating": 4.8,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A petite surprise box with a guaranteed retail value of at least €60.",
+      "stock": 40,
+      "date": 23,
+      "popular": 70,
+      "sales": 0,
+      "limited": false
+    },
+    {
+      "id": 36,
+      "slug": "mystery-box-signature",
+      "name": "Mystery Box · Signature",
+      "category": "Gifts",
+      "sub": "Mystery Box",
+      "price": 95,
+      "badge": "MYSTERY BOX",
+      "rating": 4.9,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A signature surprise box with a guaranteed retail value of at least €130.",
+      "stock": 30,
+      "date": 24,
+      "popular": 72,
+      "sales": 0,
+      "limited": false
+    },
+    {
+      "id": 37,
+      "slug": "mystery-box-prestige",
+      "name": "Mystery Box · Prestige",
+      "category": "Gifts",
+      "sub": "Mystery Box",
+      "price": 175,
+      "badge": "MYSTERY BOX",
+      "rating": 4.9,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "A prestige surprise box with a guaranteed retail value of at least €240.",
+      "stock": 20,
+      "date": 25,
+      "popular": 74,
+      "sales": 0,
+      "limited": false
+    },
+    {
+      "id": 38,
+      "slug": "mystery-box-grand",
+      "name": "Mystery Box · Grand",
+      "category": "Gifts",
+      "sub": "Mystery Box",
+      "price": 295,
+      "badge": "MYSTERY BOX",
+      "rating": 5,
+      "reviews": 0,
+      "image": "/gift.png",
+      "images": [
+        "/gift.png"
+      ],
+      "colors": [
+        "#e5d5bc"
+      ],
+      "sizes": [
+        "One size"
+      ],
+      "description": "Our grand surprise box with a guaranteed retail value of at least €400.",
+      "stock": 12,
+      "date": 26,
+      "popular": 76,
+      "sales": 0,
+      "limited": true
     }
   ],
   "categories": [

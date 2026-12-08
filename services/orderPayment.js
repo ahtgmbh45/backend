@@ -1,6 +1,26 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const User = require('../models/User');
 const { sendOrderEmails } = require('./orderEmail');
+
+function tierForPoints(points) {
+  if (points >= 2500) return 'Black';
+  if (points >= 1000) return 'Gold';
+  return 'Silver';
+}
+
+async function creditLoyalty(order) {
+  if (!order?.pointsEarned || !order?.customerEmail) return;
+  try {
+    const user = await User.findOne({ email: order.customerEmail });
+    if (!user) return;
+    user.points = (user.points || 0) + order.pointsEarned;
+    user.tier = tierForPoints(user.points);
+    await user.save();
+  } catch (error) {
+    console.error('Loyalty credit failed:', error.message);
+  }
+}
 
 async function finalizePaidOrder({ orderId, provider, reference = '' }) {
   const session = await Order.startSession();
@@ -39,6 +59,12 @@ async function finalizePaidOrder({ orderId, provider, reference = '' }) {
       order.status = 'Processing';
       order.inventoryState = 'committed';
       order.reservationExpiresAt = undefined;
+      if (!order.salesCounted) {
+        for (const item of order.items) {
+          await Product.updateOne({ catalogId: item.catalogId }, { $inc: { sales: item.qty } }).session(session);
+        }
+        order.salesCounted = true;
+      }
       await order.save({ session });
       paidOrder = order.toObject();
     });
@@ -47,6 +73,17 @@ async function finalizePaidOrder({ orderId, provider, reference = '' }) {
   }
 
   let emails = { alreadySent: Boolean(paidOrder.emailSentAt) };
+  if (!paidOrder.loyaltyCredited) {
+    const claimed = await Order.findOneAndUpdate(
+      { _id: paidOrder._id, loyaltyCredited: { $ne: true } },
+      { $set: { loyaltyCredited: true } },
+      { new: true }
+    );
+    if (claimed) {
+      await creditLoyalty(paidOrder);
+      paidOrder.loyaltyCredited = true;
+    }
+  }
   if (!paidOrder.emailSentAt) {
     emails = await sendOrderEmails(paidOrder);
     if (emails.customer || emails.admin) {

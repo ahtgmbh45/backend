@@ -20,6 +20,11 @@ const productSchema = new mongoose.Schema(
     reviews: { type: Number, default: 0, min: 0 },
     date: { type: Number, default: 0 },
     popular: { type: Number, default: 0 },
+    sales: { type: Number, default: 0, min: 0 },
+    limited: { type: Boolean, default: false },
+    videoUrl: { type: String, default: '' },
+    gpsrManufacturer: { type: String, default: '' },
+    gpsrSafetyNotes: { type: String, default: '' },
   },
   { timestamps: true }
 );

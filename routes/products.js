@@ -1,6 +1,7 @@
 const express = require('express');
 const Product = require('../models/Product');
 const { authRequired, adminOnly } = require('../middleware/auth');
+const { notifyStockAlerts } = require('./stockAlerts');
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ router.get('/', async (req, res) => {
     const filter = {};
     if (req.query.category) filter.category = req.query.category;
     if (req.query.inStock === 'true') filter.stock = { $gt: 0 };
-    const products = await Product.find(filter).sort({ popular: -1, createdAt: -1 });
+    const products = await Product.find(filter).sort({ sales: -1, popular: -1, createdAt: -1 });
     res.json(products.map(serializeProduct));
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -50,8 +51,14 @@ router.post('/', authRequired, adminOnly, async (req, res) => {
 
 router.put('/:id', authRequired, adminOnly, async (req, res) => {
   try {
+    const previous = await Product.findById(req.params.id).select('stock catalogId').lean();
     const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!product) return res.status(404).json({ message: 'Product not found' });
+    if (previous && Number(previous.stock) <= 0 && Number(product.stock) > 0) {
+      setImmediate(() => {
+        notifyStockAlerts(product.catalogId).catch((error) => console.error('Restock notify failed:', error.message));
+      });
+    }
     res.json(product);
   } catch (err) {
     res.status(400).json({ message: err.message });

@@ -67,7 +67,7 @@ function paypalOrderPayload(order, returnUrl, cancelUrl) {
       })),
     }],
     application_context: {
-      brand_name: 'Veloura Luxe',
+      brand_name: 'Veloura Luxea',
       landing_page: 'LOGIN',
       user_action: 'PAY_NOW',
       return_url: returnUrl,

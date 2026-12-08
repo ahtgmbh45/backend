@@ -4,6 +4,7 @@ const connectDB = require('./config/db');
 const User = require('./models/User');
 const Product = require('./models/Product');
 const Category = require('./models/Category');
+const Coupon = require('./models/Coupon');
 const catalog = require('./data/catalog.json');
 
 async function seed() {
@@ -26,6 +27,21 @@ async function seed() {
   }
 
   const syncCatalog = process.env.SEED_CATALOG_MODE === 'sync';
+  await Coupon.updateOne(
+    { code: 'WELCOME10' },
+    {
+      $setOnInsert: {
+        code: 'WELCOME10',
+        percent: 10,
+        minOrder: 0,
+        usageLimit: 0,
+        active: true,
+        description: 'Welcome offer for new customers',
+      },
+    },
+    { upsert: true }
+  );
+  console.log('Welcome coupon ready: WELCOME10');
   for (const { id, ...product } of catalog.products) {
     const data = { ...product, catalogId: id };
     const existing = await Product.collection.findOne({ slug: data.slug });

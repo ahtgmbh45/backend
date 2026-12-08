@@ -5,10 +5,35 @@ const { authRequired, adminOnly } = require('../middleware/auth');
 const { finalizePaidOrder } = require('../services/orderPayment');
 const { releaseExpiredReservations } = require('../services/inventoryReservation');
 const { sendOrderEmails, sendOrderStatusEmail } = require('../services/orderEmail');
+const { resolveCoupon } = require('./coupons');
+const User = require('../models/User');
+const Coupon = require('../models/Coupon');
 
 const router = express.Router();
 
 const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Returned', 'Cancelled'];
+const FREE_SHIPPING_THRESHOLD = 75;
+const STANDARD_SHIPPING_FEE = 4.95;
+const POINTS_PER_EURO = 1;
+
+function tierForPoints(points) {
+  if (points >= 2500) return 'Black';
+  if (points >= 1000) return 'Gold';
+  return 'Silver';
+}
+
+async function creditLoyalty(customerEmail, points) {
+  if (!points || !customerEmail) return;
+  try {
+    const user = await User.findOne({ email: customerEmail });
+    if (!user) return;
+    user.points = (user.points || 0) + points;
+    user.tier = tierForPoints(user.points);
+    await user.save();
+  } catch (error) {
+    console.error('Loyalty credit failed:', error.message);
+  }
+}
 
 function normalizeOrderStatus(value) {
   const requested = String(value || '').trim().toLowerCase();
@@ -25,6 +50,8 @@ router.post('/', async (req, res) => {
     const isCashOnDelivery = req.body.paymentMethod === 'cod';
     const address = String(req.body.address || '').trim();
     const requestedItems = Array.isArray(req.body.items) ? req.body.items : [];
+    const giftMessage = String(req.body.giftMessage || '').slice(0, 300);
+    const giftWrap = String(req.body.giftWrap || '').slice(0, 80);
     const addOns = Array.isArray(req.body.addOns)
       ? req.body.addOns
           .map((addOn) => ({ label: String(addOn.label || '').slice(0, 120), price: Number(addOn.price) }))
@@ -60,17 +87,37 @@ router.post('/', async (req, res) => {
           throw Object.assign(new Error(`The selected colour for ${product.name} is unavailable.`), { statusCode: 400 });
         }
         product.stock -= qty;
+        if (isCashOnDelivery) product.sales = (product.sales || 0) + qty;
         await product.save({ session });
         orderItems.push({ catalogId: product.catalogId, slug: product.slug, name: product.name, price: product.price, qty, size, color });
       }
 
-      // Example loyalty rule: buy 3+ items and save 10% on the merchandise value.
-      // Keep this in sync with frontend/lib/pricing.ts.
+      // Pricing rules must stay in sync with frontend/lib/pricing.ts:
+      // 10% volume discount from 3 items, free shipping at €75, otherwise €4.95.
       const itemsSubtotal = orderItems.reduce((sum, item) => sum + item.price * item.qty, 0);
       const itemCount = orderItems.reduce((sum, item) => sum + item.qty, 0);
       const addOnsTotal = addOns.reduce((sum, addOn) => sum + addOn.price, 0);
-      const discount = itemCount >= 3 ? Math.round(itemsSubtotal * 0.1 * 100) / 100 : 0;
-      const total = Math.round((itemsSubtotal + addOnsTotal - discount) * 100) / 100;
+      const volumeDiscount = itemCount >= 3 ? Math.round(itemsSubtotal * 0.1 * 100) / 100 : 0;
+
+      let couponCode = '';
+      let couponDiscount = 0;
+      let couponPercent = 0;
+      const requestedCoupon = String(req.body.couponCode || '').trim();
+      if (requestedCoupon) {
+        const couponResult = await resolveCoupon(requestedCoupon, Math.max(0, itemsSubtotal - volumeDiscount));
+        if (!couponResult.ok) {
+          throw Object.assign(new Error('This coupon is not valid for the current order.'), { statusCode: 400 });
+        }
+        couponCode = couponResult.coupon.code;
+        couponDiscount = couponResult.discount;
+        couponPercent = couponResult.coupon.percent || 0;
+      }
+
+      const shipping = deliveryType === 'pickup' || itemsSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+      const discount = Math.round((volumeDiscount + couponDiscount) * 100) / 100;
+      const total = Math.round((itemsSubtotal + addOnsTotal - discount + shipping) * 100) / 100;
+      const pointsEarned = Math.floor(Math.max(0, total)) * POINTS_PER_EURO;
+
       const [order] = await Order.create([{
         customerName,
         customerEmail,
@@ -78,13 +125,26 @@ router.post('/', async (req, res) => {
         address,
         items: orderItems,
         addOns,
-        total,
+        giftMessage,
+        giftWrap,
+        subtotal: Math.round(itemsSubtotal * 100) / 100,
+        shipping,
         discount,
+        couponCode,
+        couponDiscount,
+        couponPercent,
+        pointsEarned,
+        salesCounted: isCashOnDelivery,
+        total,
         paymentStatus: 'pending',
         paymentProvider: isCashOnDelivery ? 'cod' : '',
         inventoryState: isCashOnDelivery ? 'committed' : 'reserved',
         reservationExpiresAt: isCashOnDelivery ? undefined : new Date(Date.now() + 35 * 60 * 1000),
       }], { session });
+
+      if (couponCode) {
+        await Coupon.updateOne({ code: couponCode }, { $inc: { usedCount: 1 } }).session(session);
+      }
       createdOrder = order;
     });
 
@@ -92,6 +152,7 @@ router.post('/', async (req, res) => {
     res.status(201).json(order);
     setImmediate(async () => {
       try {
+        if (isCashOnDelivery) await creditLoyalty(order.customerEmail, order.pointsEarned);
         const emails = await sendOrderEmails(order);
         if (emails.customer || emails.admin) {
           await Order.findByIdAndUpdate(order._id, { emailSentAt: new Date() });
