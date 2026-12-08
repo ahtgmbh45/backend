@@ -4,9 +4,16 @@ const Product = require('../models/Product');
 const { authRequired, adminOnly } = require('../middleware/auth');
 const { finalizePaidOrder } = require('../services/orderPayment');
 const { releaseExpiredReservations } = require('../services/inventoryReservation');
-const { sendOrderEmails } = require('../services/orderEmail');
+const { sendOrderEmails, sendOrderStatusEmail } = require('../services/orderEmail');
 
 const router = express.Router();
+
+const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Returned', 'Cancelled'];
+
+function normalizeOrderStatus(value) {
+  const requested = String(value || '').trim().toLowerCase();
+  return ORDER_STATUSES.find((status) => status.toLowerCase() === requested) || '';
+}
 
 router.post('/', async (req, res) => {
   const session = await Order.startSession();
@@ -137,13 +144,52 @@ router.get('/', authRequired, adminOnly, async (_req, res) => {
 
 router.patch('/:id/status', authRequired, adminOnly, async (req, res) => {
   try {
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      { status: req.body.status },
-      { new: true }
-    );
+    const status = normalizeOrderStatus(req.body.status);
+    if (!status) {
+      return res.status(400).json({ message: `Invalid status. Use one of: ${ORDER_STATUSES.join(', ')}.` });
+    }
+
+    const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
-    res.json(order);
+
+    if (order.status === status) {
+      return res.json({ order, changed: false, emailSent: false });
+    }
+
+    order.status = status;
+    await order.save();
+
+    let emailSent = false;
+    let emailError = '';
+    try {
+      const emailResult = await sendOrderStatusEmail(order, status);
+      emailSent = Boolean(emailResult?.sent);
+    } catch (emailErr) {
+      emailError = emailErr.message;
+      console.error(`Order status email failed for #${String(order._id).slice(-8)}:`, emailErr.message);
+    }
+
+    res.json({ order, changed: true, emailSent, emailError });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+router.delete('/:id', authRequired, adminOnly, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+
+    // A reserved order has already subtracted stock but was never committed;
+    // return those units so deleting the order does not lose inventory.
+    if (order.inventoryState === 'reserved') {
+      for (const item of order.items) {
+        await Product.updateOne({ catalogId: item.catalogId }, { $inc: { stock: item.qty } });
+      }
+    }
+
+    await order.deleteOne();
+    res.json({ deleted: true, id: req.params.id });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }

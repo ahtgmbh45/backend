@@ -408,4 +408,98 @@ async function sendOrderEmails(order) {
   };
 }
 
-module.exports = { sendOrderEmails };
+const ORDER_STATUS_COPY = {
+  Pending: {
+    badge: 'Order Pending',
+    title: 'Your order is pending',
+    subtitle: 'We have received order <strong style="color:#1a1815">#REF</strong>. It is currently waiting for confirmation.',
+  },
+  Confirmed: {
+    badge: 'Order Confirmed',
+    title: 'Your order is confirmed',
+    subtitle: 'Good news — order <strong style="color:#1a1815">#REF</strong> has been confirmed and is now being prepared.',
+  },
+  Processing: {
+    badge: 'Order Processing',
+    title: 'Your order is being processed',
+    subtitle: 'Order <strong style="color:#1a1815">#REF</strong> is being prepared by our team with the utmost care.',
+  },
+  Packed: {
+    badge: 'Order Packed',
+    title: 'Your order is packed',
+    subtitle: 'Order <strong style="color:#1a1815">#REF</strong> has been carefully packed and is ready for dispatch.',
+  },
+  Shipped: {
+    badge: 'Order Shipped',
+    title: 'Your order is on its way',
+    subtitle: 'Order <strong style="color:#1a1815">#REF</strong> has been shipped and is on its way to you.',
+  },
+  Delivered: {
+    badge: 'Order Delivered',
+    title: 'Your order has been delivered',
+    subtitle: 'Order <strong style="color:#1a1815">#REF</strong> has been delivered. We hope you love your selection.',
+  },
+  Returned: {
+    badge: 'Return Registered',
+    title: 'Your return has been registered',
+    subtitle: 'We have registered a return for order <strong style="color:#1a1815">#REF</strong>. Our concierge team will contact you if anything else is needed.',
+  },
+  Cancelled: {
+    badge: 'Order Cancelled',
+    title: 'Your order has been cancelled',
+    subtitle: 'Order <strong style="color:#1a1815">#REF</strong> has been cancelled. If this was not expected, please contact our concierge team.',
+  },
+};
+
+async function sendOrderStatusEmail(order, status) {
+  if (!emailIsConfigured()) {
+    console.warn('Order status email skipped: set RESEND_API_KEY or SMTP_USER/SMTP_APP_PASSWORD.');
+    return { sent: false, reason: 'not_configured' };
+  }
+
+  const reference = orderNumber(order);
+  const copy = ORDER_STATUS_COPY[status] || {
+    badge: `Order ${status}`,
+    title: `Your order status is now ${status}`,
+    subtitle: `The status of order <strong style="color:#1a1815">#${reference}</strong> has been updated.`,
+  };
+  const total = money(order.total);
+  const enrichedItems = await enrichItems(order.items);
+  const itemsText = enrichedItems
+    .map((item) => `- ${item.name}${item.size ? ` (${item.size})` : ''}${item.color ? ` [${item.color}]` : ''} × ${item.qty}: ${money(item.lineTotal)}`)
+    .join('\n');
+  const isPickup = order.deliveryType === 'pickup';
+  const deliveryLabel = isPickup ? 'Collection' : 'Shipping';
+
+  const html = emailShell({
+    badge: copy.badge,
+    title: copy.title,
+    subtitle: copy.subtitle.replace('#REF', reference),
+    content: `
+      ${infoCard([
+        { label: 'Order #', value: `<strong style="color:#1a1815">${reference}</strong>` },
+        { label: 'Status', value: `<strong style="color:#1a1815">${escapeHtml(status)}</strong>` },
+        { label: 'Delivery', value: deliveryLabel },
+        ...(isPickup ? [] : [{ label: 'Shipping To', value: escapeHtml(order.address || 'Not provided') }]),
+      ])}
+      ${sectionHeading('Order Summary')}
+      ${orderItemsTable(enrichedItems)}
+      ${totalBreakdown(enrichedItems, order.total, deliveryLabel)}
+      ${ctaButton('View My Order', `${SITE_URL}/de/checkout/success?order=${reference}`)}
+      <p style="margin:0;color:#6b6358;font-size:13px;line-height:1.6">
+        Questions about this update? Reply to this email or contact our concierge team at
+        <a href="mailto:care@velouraluxea.com" style="color:#b8965a;text-decoration:none;border-bottom:1px solid #d4b87a">care@velouraluxea.com</a>.
+      </p>`,
+  });
+
+  await sendOneEmail({
+    to: order.customerEmail,
+    subject: `Order #${reference} update: ${status} — Veloura Luxe`,
+    text: `Hi ${order.customerName},\n\n${copy.title} (#${reference}).\n\nStatus: ${status}\n\n${itemsText}\n\nOrder total: ${total}\n\nDelivery: ${deliveryLabel}\n\nThank you for choosing Veloura Luxe.`,
+    html,
+  });
+
+  return { sent: true, status };
+}
+
+module.exports = { sendOrderEmails, sendOrderStatusEmail };

@@ -42,7 +42,7 @@ const orderSchema = new mongoose.Schema(
     reservationExpiresAt: { type: Date },
     status: {
       type: String,
-      enum: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+      enum: ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Returned', 'Cancelled'],
       default: 'Pending',
     },
   },
