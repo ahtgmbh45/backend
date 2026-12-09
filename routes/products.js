@@ -5,9 +5,16 @@ const { notifyStockAlerts } = require('./stockAlerts');
 
 const router = express.Router();
 
+const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
+
 function serializeProduct(product) {
   const data = product.toObject ? product.toObject() : product;
   return { ...data, id: data.catalogId ?? data.id };
+}
+
+function parseDataUrlImage(value) {
+  const match = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(String(value || ''));
+  return match ? { contentType: match[1], base64: match[2] } : null;
 }
 
 router.get('/', async (req, res) => {
@@ -29,6 +36,31 @@ router.get('/slug/:slug', async (req, res) => {
     res.json(serializeProduct(product));
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// Public endpoint for a product image. Admin uploads are stored as base64 data
+// URLs, which cannot be embedded in HTML emails; this exposes the same bytes
+// under a normal HTTP URL that email clients and the storefront can load.
+router.get('/:catalogId/image', async (req, res) => {
+  try {
+    const catalogId = Number(req.params.catalogId);
+    if (!Number.isFinite(catalogId)) return res.status(400).end();
+    const product = await Product.findOne({ catalogId }).select('image').lean();
+    const image = String(product?.image || '');
+    if (!image) return res.status(404).end();
+
+    const inline = parseDataUrlImage(image);
+    if (inline) {
+      res.set('Content-Type', inline.contentType);
+      res.set('Cache-Control', 'public, max-age=86400');
+      return res.send(Buffer.from(inline.base64, 'base64'));
+    }
+    if (/^https?:\/\//i.test(image)) return res.redirect(image);
+    const path = image.startsWith('/') ? image : `/${image}`;
+    return res.redirect(`${SITE_URL}${path}`);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
   }
 });
 

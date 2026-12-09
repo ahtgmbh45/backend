@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const { notificationRecipients, supportEmailAddress } = require('./siteSettings');
 
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
+const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || process.env.PUBLIC_API_URL || 'https://backend-mvnq.onrender.com').replace(/\/$/, '');
 const RESEND_TEST_FROM = 'Veloura Luxea <onboarding@resend.dev>';
 
 function smtpIsConfigured() {
@@ -169,10 +170,16 @@ function money(value) {
   }).format(Number(value || 0));
 }
 
-function resolveImage(src) {
-  if (!src) return '';
-  if (/^https?:\/\//i.test(src)) return src;
-  const path = String(src).startsWith('/') ? src : `/${src}`;
+function resolveImage(src, catalogId) {
+  const value = String(src || '');
+  if (!value) return '';
+  if (/^data:/i.test(value)) {
+    // Admin-uploaded images are stored as base64 data URLs. Inlining them breaks
+    // email rendering and bloats the message, so link to the public image route.
+    return catalogId ? `${API_PUBLIC_URL}/api/products/${catalogId}/image` : '';
+  }
+  if (/^https?:\/\//i.test(value)) return value;
+  const path = value.startsWith('/') ? value : `/${value}`;
   return `${SITE_URL}${path}`;
 }
 
@@ -188,7 +195,7 @@ async function enrichItems(items) {
   }
   return list.map((item) => ({
     ...item,
-    image: resolveImage(imageMap.get(item.catalogId) || ''),
+    image: resolveImage(imageMap.get(item.catalogId) || '', item.catalogId),
     lineTotal: Number(item.price || 0) * Number(item.qty || 0),
   }));
 }
