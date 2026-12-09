@@ -39,26 +39,44 @@ router.get('/slug/:slug', async (req, res) => {
   }
 });
 
-// Public endpoint for a product image. Admin uploads are stored as base64 data
-// URLs, which cannot be embedded in HTML emails; this exposes the same bytes
-// under a normal HTTP URL that email clients and the storefront can load.
+// Streams one stored image (base64 data URL, remote URL or site path) under a
+// normal HTTP URL. Admin uploads live in the database as base64, which cannot
+// be embedded in HTML emails and bloats the catalogue payload, so both the
+// storefront and emails load the bytes from here instead.
+function sendStoredImage(res, source) {
+  const value = String(source || '');
+  if (!value) return res.status(404).end();
+  const inline = parseDataUrlImage(value);
+  if (inline) {
+    res.set('Content-Type', inline.contentType);
+    res.set('Cache-Control', 'public, max-age=86400, immutable');
+    return res.send(Buffer.from(inline.base64, 'base64'));
+  }
+  if (/^https?:\/\//i.test(value)) return res.redirect(value);
+  const path = value.startsWith('/') ? value : `/${value}`;
+  return res.redirect(`${SITE_URL}${path}`);
+}
+
+// Public endpoint for a product image (primary image).
 router.get('/:catalogId/image', async (req, res) => {
   try {
     const catalogId = Number(req.params.catalogId);
     if (!Number.isFinite(catalogId)) return res.status(400).end();
     const product = await Product.findOne({ catalogId }).select('image').lean();
-    const image = String(product?.image || '');
-    if (!image) return res.status(404).end();
+    return sendStoredImage(res, product?.image);
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
 
-    const inline = parseDataUrlImage(image);
-    if (inline) {
-      res.set('Content-Type', inline.contentType);
-      res.set('Cache-Control', 'public, max-age=86400');
-      return res.send(Buffer.from(inline.base64, 'base64'));
-    }
-    if (/^https?:\/\//i.test(image)) return res.redirect(image);
-    const path = image.startsWith('/') ? image : `/${image}`;
-    return res.redirect(`${SITE_URL}${path}`);
+// Public endpoint for a gallery image by its position in the images array.
+router.get('/:catalogId/image/:index', async (req, res) => {
+  try {
+    const catalogId = Number(req.params.catalogId);
+    const index = Number(req.params.index);
+    if (!Number.isFinite(catalogId) || !Number.isInteger(index) || index < 0) return res.status(400).end();
+    const product = await Product.findOne({ catalogId }).select('images').lean();
+    return sendStoredImage(res, product?.images?.[index]);
   } catch (err) {
     return res.status(500).json({ message: err.message });
   }
