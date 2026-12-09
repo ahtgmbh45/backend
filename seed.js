@@ -42,31 +42,7 @@ async function seed() {
     { upsert: true }
   );
   console.log('Welcome coupon ready: WELCOME10');
-  for (const { id, ...product } of catalog.products) {
-    const data = { ...product, catalogId: id };
-    const existing = await Product.collection.findOne({ slug: data.slug });
-    if (existing && !syncCatalog) {
-      const missingFields = {};
-      for (const field of ['catalogId', 'images', 'colors', 'sizes', 'description', 'rating', 'reviews', 'date', 'popular']) {
-        const value = existing[field];
-        const isEmptyArray = Array.isArray(value) && value.length === 0;
-        const isEmptyString = typeof value === 'string' && value.trim() === '';
-        const isDefaultNumber = ['rating', 'date', 'popular'].includes(field) && Number(value) === 0;
-        if (value === undefined || value === null || isEmptyArray || isEmptyString || isDefaultNumber) {
-          missingFields[field] = data[field];
-        }
-      }
-      if (Object.keys(missingFields).length) {
-        await Product.updateOne({ _id: existing._id }, { $set: missingFields });
-      }
-      continue;
-    }
-    await Product.updateOne(
-      { slug: data.slug },
-      syncCatalog ? { $set: data } : { $setOnInsert: data },
-      { upsert: true }
-    );
-  }
+  // Products are not seeded; add them via the Admin Dashboard.
 
   for (const category of catalog.categories) {
     const data = { ...category, navigation: catalog.categoryTree[category.slug] || {} };
@@ -77,7 +53,7 @@ async function seed() {
       { upsert: true }
     );
   }
-  console.log(`Seeded ${catalog.products.length} products and ${catalog.categories.length} categories`);
+  console.log(`Seeded 0 products and ${catalog.categories.length} categories`);
   process.exit(0);
 }
 
