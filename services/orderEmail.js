@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const { notificationRecipients, supportEmailAddress } = require('./siteSettings');
 
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
+const SUPPORT_PHONE = (process.env.SUPPORT_PHONE || '').trim();
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || process.env.PUBLIC_API_URL || 'https://backend-mvnq.onrender.com').replace(/\/$/, '');
 const RESEND_TEST_FROM = 'Veloura Luxea <onboarding@resend.dev>';
 // Populate the prices and serif headings with the brand typeface. Clients that
@@ -248,7 +249,7 @@ function emailShell({ badge, title, subtitle, content, supportEmail }) {
                 <td style="background:#191919;padding:28px 40px;text-align:center">
                   <p style="margin:0 0 8px;color:#B69A65;font-size:11px;letter-spacing:3px;font-weight:600;text-transform:uppercase">Veloura Luxea</p>
                   <p style="margin:0;color:#6b6358;font-size:12px;line-height:1.7">
-                    ${contactEmail} &middot; +49 170 000 0000<br/>
+                    ${contactEmail}${SUPPORT_PHONE ? ` &middot; ${escapeHtml(SUPPORT_PHONE)}` : ''}<br/>
                     &copy; ${new Date().getFullYear()} Veloura Luxea. All rights reserved.
                   </p>
                 </td>
