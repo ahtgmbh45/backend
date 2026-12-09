@@ -5,6 +5,9 @@ const { notificationRecipients, supportEmailAddress } = require('./siteSettings'
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || process.env.PUBLIC_API_URL || 'https://backend-mvnq.onrender.com').replace(/\/$/, '');
 const RESEND_TEST_FROM = 'Veloura Luxea <onboarding@resend.dev>';
+// Populate the prices and serif headings with the brand typeface. Clients that
+// support custom fonts render Playfair Display; the rest fall back to a serif.
+const SERIF_FONT = "'Playfair Display',Georgia,'Times New Roman',serif";
 
 function smtpIsConfigured() {
   return Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD);
@@ -164,10 +167,11 @@ function orderNumber(order) {
 }
 
 function money(value) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
+  const amount = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(Number(value || 0));
+  return `${amount} \u20ac`;
 }
 
 function resolveImage(src, catalogId) {
@@ -233,7 +237,7 @@ function emailShell({ badge, title, subtitle, content, supportEmail }) {
               <tr>
                 <td style="padding:40px">
                   ${badge ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="background:#B69A65;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:2px;padding:8px 18px;border-radius:4px;text-transform:uppercase">${badge}</td></tr></table>` : ''}
-                  <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:400;color:#191919;line-height:1.25;letter-spacing:-0.3px">${title}</h1>
+                  <h1 style="margin:0;font-family:${SERIF_FONT};font-size:30px;font-weight:400;color:#191919;line-height:1.25;letter-spacing:-0.3px">${title}</h1>
                   ${subtitle ? `<p style="margin:10px 0 0;color:#5a534a;font-size:15px;line-height:1.6">${subtitle}</p>` : ''}
                   ${goldDivider()}
                   ${content}
@@ -282,10 +286,10 @@ function orderItemsTable(items) {
         <strong style="color:#191919">${escapeHtml(item.name)}</strong>
         ${item.size ? `<br/><span style="color:#8a8278;font-size:12px">Size: ${escapeHtml(item.size)}</span>` : ''}
         ${item.color ? `<br/><span style="color:#8a8278;font-size:12px">Colour: ${escapeHtml(item.color)}</span>` : ''}
-        <br/><span style="color:#8a8278;font-size:12px">${money(item.price)} each</span>
+        <br/><span style="color:#8a8278;font-size:12px;font-family:${SERIF_FONT}">${money(item.price)} each</span>
       </td>
       <td style="padding:16px 12px;border-bottom:1px solid #eee;text-align:center;font-size:14px;color:#5a534a;width:60px">&times; ${Number(item.qty || 0)}</td>
-      <td style="padding:16px 0 16px 12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#191919;font-weight:700;width:100px">${money(item.lineTotal)}</td>
+      <td style="padding:16px 0 16px 12px;border-bottom:1px solid #eee;text-align:right;font-size:14px;color:#191919;font-weight:700;width:100px;font-family:${SERIF_FONT}">${money(item.lineTotal)}</td>
     </tr>`).join('');
 
   return `
@@ -310,19 +314,19 @@ function totalBreakdown(items, order, deliveryLabel) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f3ec;border-radius:0 0 10px 10px;overflow:hidden;margin:0 0 28px">
       <tr>
         <td style="padding:14px 20px;color:#5a534a;font-size:13px">Subtotal</td>
-        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600">${money(subtotal)}</td>
+        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600;font-family:${SERIF_FONT}">${money(subtotal)}</td>
       </tr>
       ${discount > 0 ? `<tr>
         <td style="padding:14px 20px;color:#5a534a;font-size:13px">Discount${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ''}</td>
-        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600">âˆ’${money(discount)}</td>
+        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600;font-family:${SERIF_FONT}">âˆ’${money(discount)}</td>
       </tr>` : ''}
       <tr>
         <td style="padding:14px 20px;color:#5a534a;font-size:13px">${isPickup ? 'Collection' : 'Shipping'}</td>
-        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600">${isPickup ? 'Free' : (shipping > 0 ? money(shipping) : 'Free')}</td>
+        <td style="padding:14px 20px;text-align:right;color:#191919;font-size:13px;font-weight:600;font-family:${SERIF_FONT}">${isPickup ? 'Free' : (shipping > 0 ? money(shipping) : 'Free')}</td>
       </tr>
       <tr style="background:#191919">
         <td style="padding:18px 20px;color:#B69A65;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Order Total</td>
-        <td style="padding:18px 20px;text-align:right;color:#ffffff;font-size:24px;font-weight:700;font-family:Georgia,'Times New Roman',serif">${money(order.total)}</td>
+        <td style="padding:18px 20px;text-align:right;color:#ffffff;font-size:24px;font-weight:700;font-family:${SERIF_FONT}">${money(order.total)}</td>
       </tr>
     </table>`;
 }
