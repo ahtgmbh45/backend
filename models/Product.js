@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
     badge: { type: String },
     image: { type: String, required: true },
     images: [{ type: String }],
+    imageColors: { type: Object, default: {} },
     colors: [{ type: String }],
     sizes: [{ type: String }],
     description: { type: String, default: '' },
