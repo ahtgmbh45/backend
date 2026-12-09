@@ -6,6 +6,24 @@ const { authRequired, adminOnly } = require('../middleware/auth');
 
 const router = express.Router();
 
+// Admin panel sections a staff account can be granted access to.
+const ACCESS_KEYS = [
+  'products',
+  'categories',
+  'promotions',
+  'orders',
+  'customers',
+  'loyalty',
+  'inventory',
+  'cms',
+  'analytics',
+  'staff',
+  'settings',
+];
+
+const sanitizePermissions = (value) =>
+  Array.isArray(value) ? ACCESS_KEYS.filter((key) => value.includes(key)) : [];
+
 // Register (always creates role: 'user')
 router.post('/register', async (req, res) => {
   try {
@@ -50,6 +68,7 @@ router.post('/register', async (req, res) => {
         points: user.points,
         tier: user.tier,
         referralCode: user.referralCode,
+        permissions: user.permissions || [],
       },
     });
   } catch (err) {
@@ -88,6 +107,7 @@ router.post('/login', async (req, res) => {
         tier: user.tier || 'Silver',
         referralCode: user.referralCode || '',
         birthday: user.birthday || '',
+        permissions: user.permissions || [],
       },
     });
   } catch (err) {
@@ -119,7 +139,7 @@ router.get('/users', authRequired, adminOnly, async (_req, res) => {
 // Admin: create manager or user
 router.post('/create-staff', authRequired, adminOnly, async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, permissions } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email and password are required' });
     }
@@ -133,8 +153,42 @@ router.post('/create-staff', authRequired, adminOnly, async (req, res) => {
       email: email.toLowerCase(),
       password: hashedPassword,
       role: allowedRole,
+      permissions: sanitizePermissions(permissions),
     });
-    res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role });
+    res.status(201).json({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      permissions: user.permissions,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Admin: update a staff account's name, role or panel access
+router.put('/staff/:id', authRequired, adminOnly, async (req, res) => {
+  try {
+    const target = await User.findById(req.params.id);
+    if (!target) return res.status(404).json({ message: 'User not found' });
+    if (target.role === 'admin') {
+      return res.status(400).json({ message: 'Admin accounts cannot be modified' });
+    }
+
+    const { name, role, permissions } = req.body;
+    if (typeof name === 'string' && name.trim()) target.name = name.trim();
+    if (role === 'manager' || role === 'user') target.role = role;
+    if (permissions !== undefined) target.permissions = sanitizePermissions(permissions);
+
+    await target.save();
+    res.json({
+      id: target._id,
+      name: target.name,
+      email: target.email,
+      role: target.role,
+      permissions: target.permissions,
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

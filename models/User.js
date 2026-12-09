@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
     role: { type: String, enum: ['user', 'manager', 'admin'], default: 'user' },
+    // Admin panel sections this staff account is allowed to open.
+    permissions: { type: [String], default: [] },
   },
   { timestamps: true }
 );
