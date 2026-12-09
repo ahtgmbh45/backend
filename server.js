@@ -13,6 +13,8 @@ const reviewRoutes = require('./routes/reviews');
 const catalogRoutes = require('./routes/catalog');
 const stockAlertRoutes = require('./routes/stockAlerts');
 const couponRoutes = require('./routes/coupons');
+const settingsRoutes = require('./routes/settings');
+const { notificationRecipients, supportEmailAddress } = require('./services/siteSettings');
 const { router: paymentRoutes, stripeWebhook } = require('./routes/payments');
 
 if (!process.env.JWT_SECRET) {
@@ -51,15 +53,18 @@ app.use((err, _req, res, next) => {
   return next(err);
 });
 
-app.get('/api/health', (_req, res) => res.json({
-  ok: true,
-  service: 'Veloura Luxea API',
-  email: {
-    smtp: Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD),
-    resend: Boolean(process.env.RESEND_API_KEY),
-    admin: process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com',
-  },
-}));
+app.get('/api/health', async (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'Veloura Luxea API',
+    email: {
+      smtp: Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD),
+      resend: Boolean(process.env.RESEND_API_KEY),
+      admin: await notificationRecipients(),
+      support: await supportEmailAddress(),
+    },
+  });
+});
 app.use('/api/catalog', catalogRoutes);
 const sensitiveApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -76,6 +81,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/stock-alerts', sensitiveApiLimiter, stockAlertRoutes);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/settings', sensitiveApiLimiter, settingsRoutes);
 
 const PORT = process.env.PORT || 5000;
 connectDB()

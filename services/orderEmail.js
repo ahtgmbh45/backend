@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const Product = require('../models/Product');
+const { notificationRecipients, supportEmailAddress } = require('./siteSettings');
 
 const SITE_URL = process.env.SITE_URL || 'https://velouraluxea.com';
 const RESEND_TEST_FROM = 'Veloura Luxea <onboarding@resend.dev>';
@@ -22,9 +23,7 @@ function toAddressList(value) {
 }
 
 function adminRecipients() {
-  const configured = toAddressList(process.env.ADMIN_ORDER_EMAIL || 'ahtgmbh45@gmail.com');
-  if (!configured.includes('ahtgmbh45@gmail.com')) configured.push('ahtgmbh45@gmail.com');
-  return configured;
+  return notificationRecipients();
 }
 
 function resendFromAddress() {
@@ -198,7 +197,8 @@ function goldDivider() {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="height:1px;background:linear-gradient(to right,transparent,#B69A65 50%,transparent)"></td></tr></table>`;
 }
 
-function emailShell({ badge, title, subtitle, content }) {
+function emailShell({ badge, title, subtitle, content, supportEmail }) {
+  const contactEmail = escapeHtml(supportEmail || '');
   return `<!doctype html>
   <html lang="en">
     <head>
@@ -237,7 +237,7 @@ function emailShell({ badge, title, subtitle, content }) {
                 <td style="background:#191919;padding:28px 40px;text-align:center">
                   <p style="margin:0 0 8px;color:#B69A65;font-size:11px;letter-spacing:3px;font-weight:600;text-transform:uppercase">Veloura Luxea</p>
                   <p style="margin:0;color:#6b6358;font-size:12px;line-height:1.7">
-                    care@velouraluxea.com &middot; +49 170 000 0000<br/>
+                    ${contactEmail} &middot; +49 170 000 0000<br/>
                     &copy; ${new Date().getFullYear()} Veloura Luxea. All rights reserved.
                   </p>
                 </td>
@@ -343,9 +343,11 @@ async function sendOrderEmails(order) {
   const itemsText = enrichedItems.map((item) => `- ${item.name}${item.size ? ` (${item.size})` : ''}${item.color ? ` [${item.color}]` : ''} Ã— ${item.qty}: ${money(item.lineTotal)}`).join('\n');
   const isPickup = order.deliveryType === 'pickup';
   const deliveryLabel = isPickup ? 'Collection' : 'Shipping';
+  const supportEmail = await supportEmailAddress();
 
   const customerHtml = emailShell({
     badge: 'Order Confirmed',
+    supportEmail,
     title: `Thank you, ${escapeHtml(order.customerName)}`,
     subtitle: `We have received your order <strong style="color:#191919">#${reference}</strong>. We will email you again once your order has been processed and shipped.`,
     content: `
@@ -360,12 +362,13 @@ async function sendOrderEmails(order) {
       ${ctaButton('View My Order', `${SITE_URL}/de/checkout/success?order=${reference}`)}
       <p style="margin:0;color:#6b6358;font-size:13px;line-height:1.6">
         If you have any questions about your order, reply to this email or contact our concierge team at
-        <a href="mailto:care@velouraluxea.com" style="color:#B69A65;text-decoration:none;border-bottom:1px solid #B69A65">care@velouraluxea.com</a>.
+        <a href="mailto:${escapeHtml(supportEmail)}" style="color:#B69A65;text-decoration:none;border-bottom:1px solid #B69A65">${escapeHtml(supportEmail)}</a>.
       </p>`,
   });
 
   const adminHtml = emailShell({
     badge: 'New Order Alert',
+    supportEmail,
     title: `Order #${reference}`,
     subtitle: `<strong style="color:#191919">${escapeHtml(order.customerName)}</strong> has placed a new order.`,
     content: `
@@ -392,7 +395,7 @@ async function sendOrderEmails(order) {
       html: customerHtml,
     }),
     sendOneEmail({
-      to: adminRecipients(),
+      to: await adminRecipients(),
       replyTo: order.customerEmail,
       subject: `New order #${reference} Â· ${total}`,
       text: `New order #${reference}\nCustomer: ${order.customerName}\nEmail: ${order.customerEmail}\nDelivery: ${deliveryLabel}\nAddress: ${order.address || 'Not provided'}\n\n${itemsText}\n\nOrder total: ${total}`,
@@ -475,9 +478,11 @@ async function sendOrderStatusEmail(order, status) {
     .join('\n');
   const isPickup = order.deliveryType === 'pickup';
   const deliveryLabel = isPickup ? 'Collection' : 'Shipping';
+  const supportEmail = await supportEmailAddress();
 
   const html = emailShell({
     badge: copy.badge,
+    supportEmail,
     title: copy.title,
     subtitle: copy.subtitle.replace('#REF', reference),
     content: `
@@ -493,7 +498,7 @@ async function sendOrderStatusEmail(order, status) {
       ${ctaButton('View My Order', `${SITE_URL}/de/checkout/success?order=${reference}`)}
       <p style="margin:0;color:#6b6358;font-size:13px;line-height:1.6">
         Questions about this update? Reply to this email or contact our concierge team at
-        <a href="mailto:care@velouraluxea.com" style="color:#B69A65;text-decoration:none;border-bottom:1px solid #B69A65">care@velouraluxea.com</a>.
+        <a href="mailto:${escapeHtml(supportEmail)}" style="color:#B69A65;text-decoration:none;border-bottom:1px solid #B69A65">${escapeHtml(supportEmail)}</a>.
       </p>`,
   });
 
@@ -516,6 +521,7 @@ async function sendRestockEmail({ alert, product }) {
   const href = `${SITE_URL}/de/product/${alert.productSlug || product?.slug || ''}`;
   const html = emailShell({
     badge: 'Back in Stock',
+    supportEmail: await supportEmailAddress(),
     title: 'A piece you wanted is back.',
     subtitle: `<strong style="color:#191919">${escapeHtml(name)}</strong> is available again. Availability is limited, so it may sell out quickly.`,
     content: `
