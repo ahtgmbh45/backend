@@ -12,8 +12,8 @@ const Coupon = require('../models/Coupon');
 const router = express.Router();
 
 const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered', 'Returned', 'Cancelled'];
-const FREE_SHIPPING_THRESHOLD = 75;
-const STANDARD_SHIPPING_FEE = 4.95;
+const FREE_SHIPPING_THRESHOLD = Number(process.env.FREE_SHIPPING_THRESHOLD || 75);
+const STANDARD_SHIPPING_FEE = Number(process.env.STANDARD_SHIPPING_FEE || 4.95);
 const POINTS_PER_EURO = 1;
 
 function tierForPoints(points) {
