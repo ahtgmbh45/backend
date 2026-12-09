@@ -115,6 +115,41 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// Change the password of the signed-in account (admin, manager or customer).
+// The current password is required so a stolen token alone cannot lock the
+// owner out of the panel.
+router.put('/password', authRequired, async (req, res) => {
+  try {
+    const currentPassword = String(req.body.currentPassword || '');
+    const newPassword = String(req.body.newPassword || '');
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'Enter your current password and a new password.' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: 'The new password must be at least 8 characters long.' });
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ message: 'The new password must be different from the current password.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: 'Account not found.' });
+
+    const match = await bcrypt.compare(currentPassword, user.password);
+    if (!match) {
+      return res.status(401).json({ message: 'The current password is incorrect.' });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.json({ message: 'Password updated. Use the new password the next time you log in.' });
+  } catch (err) {
+    res.status(500).json({ message: 'The password could not be updated. Please try again.' });
+  }
+});
+
 // Current member profile (points, tier, referral code).
 router.get('/me', authRequired, async (req, res) => {
   try {
