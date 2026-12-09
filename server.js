@@ -44,7 +44,7 @@ app.use(cors({
 }));
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.post('/api/payments/stripe/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '25mb' }));
 
 app.use((err, _req, res, next) => {
   if (err.message === 'This origin is not allowed by CORS') {
