@@ -83,6 +83,23 @@ app.use('/api/stock-alerts', sensitiveApiLimiter, stockAlertRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/settings', sensitiveApiLimiter, settingsRoutes);
 
+// Friendly errors for oversized payloads. Product photos used to be uploaded
+// as-is, so a single phone photo could exceed the request limit and the admin
+// saw a raw HTML error page.
+app.use((err, _req, res, next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({
+      message: 'The uploaded images are too large. Please use fewer or smaller images.',
+    });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ message: 'The request body could not be read.' });
+  }
+  console.error('Unhandled API error:', err);
+  if (res.headersSent) return next(err);
+  return res.status(500).json({ message: 'Something went wrong. Please try again.' });
+});
+
 const PORT = process.env.PORT || 5000;
 connectDB()
   .then(() => {

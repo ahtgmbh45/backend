@@ -27,6 +27,16 @@ function listSummary(product) {
   return { _id: product._id, id: product.catalogId, catalogId: product.catalogId, slug: product.slug };
 }
 
+function sendProductWriteError(res, err) {
+  const message = String(err?.message || '');
+  if (/too large|BSONObj size|exceeds maximum|max.*size/i.test(message)) {
+    return res.status(413).json({
+      message: 'The images are too large for one product. Please use fewer or smaller images.',
+    });
+  }
+  return res.status(400).json({ message: message || 'The product could not be saved.' });
+}
+
 router.get('/', async (req, res) => {
   try {
     const filter = {};
@@ -124,7 +134,7 @@ router.post('/', authRequired, adminOnly, async (req, res) => {
     });
     res.status(201).json(listSummary(product));
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendProductWriteError(res, err);
   }
 });
 
@@ -163,7 +173,7 @@ router.put('/:id', authRequired, adminOnly, async (req, res) => {
     }
     res.json(listSummary(product));
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    return sendProductWriteError(res, err);
   }
 });
 
