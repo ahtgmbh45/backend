@@ -37,4 +37,10 @@ productSchema.set('toJSON', {
   },
 });
 
+// Catalogue/admin listings sort by these fields. The documents also hold
+// multi-megabyte base64 images, so without an index MongoDB has to sort the
+// full documents in memory and fails once the 32 MB limit is reached.
+productSchema.index({ sales: -1, popular: -1, createdAt: -1 });
+productSchema.index({ popular: -1, rating: -1 });
+
 module.exports = mongoose.model('Product', productSchema);

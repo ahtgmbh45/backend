@@ -2,6 +2,12 @@ const express = require('express');
 const Product = require('../models/Product');
 const { authRequired, adminOnly } = require('../middleware/auth');
 const { notifyStockAlerts } = require('./stockAlerts');
+const {
+  apiOrigin,
+  serializeProduct: serializeLightProduct,
+  sortCatalogue,
+  stripInlineImagesPipeline,
+} = require('../services/productPayload');
 
 const router = express.Router();
 
@@ -17,14 +23,25 @@ function parseDataUrlImage(value) {
   return match ? { contentType: match[1], base64: match[2] } : null;
 }
 
+function listSummary(product) {
+  return { _id: product._id, id: product.catalogId, catalogId: product.catalogId, slug: product.slug };
+}
+
 router.get('/', async (req, res) => {
   try {
     const filter = {};
     if (req.query.category) filter.category = req.query.category;
     if (req.query.inStock === 'true') filter.stock = { $gt: 0 };
-    const products = await Product.find(filter).sort({ sales: -1, popular: -1, createdAt: -1 });
-    res.json(products.map(serializeProduct));
+    // Return lightweight records (image URLs instead of inline base64) so the
+    // admin dashboard does not download tens of megabytes on every load.
+    const products = await Product.aggregate([
+      { $match: filter },
+      ...stripInlineImagesPipeline,
+    ]);
+    const origin = apiOrigin(req);
+    res.json(sortCatalogue(products).map((product) => serializeLightProduct(product, origin)));
   } catch (err) {
+    console.error('Unable to load products:', err);
     res.status(500).json({ message: err.message });
   }
 });
@@ -32,6 +49,18 @@ router.get('/', async (req, res) => {
 router.get('/slug/:slug', async (req, res) => {
   try {
     const product = await Product.findOne({ slug: req.params.slug });
+    if (!product) return res.status(404).json({ message: 'Product not found' });
+    res.json(serializeProduct(product));
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Full record (including the original inline image data) for the admin edit
+// modal. The list endpoint intentionally omits the bytes.
+router.get('/:id/full', authRequired, adminOnly, async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: 'Product not found' });
     res.json(serializeProduct(product));
   } catch (err) {
@@ -93,23 +122,46 @@ router.post('/', authRequired, adminOnly, async (req, res) => {
       sizes: Array.isArray(req.body.sizes) && req.body.sizes.length ? req.body.sizes : ['One size'],
       colors: Array.isArray(req.body.colors) ? req.body.colors : [],
     });
-    res.status(201).json(product);
+    res.status(201).json(listSummary(product));
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
 });
 
+// The admin list returns public image URLs instead of the stored base64 data.
+// When an edited product is saved without replacing its images, those URLs come
+// back in the payload; translate them to the original stored values so saving
+// never overwrites the image bytes with a self-referencing URL.
+function restoreStoredImageRefs(value, previous) {
+  const match = /\/api\/products\/(\d+)\/image(?:\/(\d+))?$/.exec(String(value || ''));
+  if (!match || !previous) return value;
+  if (match[2] === undefined) return previous.image || value;
+  const stored = previous.images && previous.images[Number(match[2])];
+  return stored || value;
+}
+
 router.put('/:id', authRequired, adminOnly, async (req, res) => {
   try {
-    const previous = await Product.findById(req.params.id).select('stock catalogId').lean();
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const previous = await Product.findById(req.params.id).select('image images imageColors stock catalogId').lean();
+    const body = { ...req.body };
+    if (typeof body.image === 'string') body.image = restoreStoredImageRefs(body.image, previous);
+    if (Array.isArray(body.images)) {
+      body.images = body.images.map((image) => restoreStoredImageRefs(image, previous));
+    }
+    if (body.imageColors && typeof body.imageColors === 'object') {
+      body.imageColors = Object.entries(body.imageColors).reduce((acc, [key, color]) => {
+        acc[restoreStoredImageRefs(key, previous)] = color;
+        return acc;
+      }, {});
+    }
+    const product = await Product.findByIdAndUpdate(req.params.id, body, { new: true });
     if (!product) return res.status(404).json({ message: 'Product not found' });
     if (previous && Number(previous.stock) <= 0 && Number(product.stock) > 0) {
       setImmediate(() => {
         notifyStockAlerts(product.catalogId).catch((error) => console.error('Restock notify failed:', error.message));
       });
     }
-    res.json(product);
+    res.json(listSummary(product));
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
